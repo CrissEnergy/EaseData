@@ -3,6 +3,7 @@
 
 import Image from 'next/image';
 import { useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -22,10 +23,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import type { Product } from '@/lib/types';
+import { mockProducts } from '@/lib/data'; // We'll just push to this for demo purposes
 
 export default function NewProductPage() {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [stock, setStock] = useState('');
+  const [price, setPrice] = useState('');
+  const [category, setCategory] = useState('');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const { toast } = useToast();
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -42,6 +53,48 @@ export default function NewProductPage() {
     fileInputRef.current?.click();
   };
 
+  const handleDiscard = () => {
+    router.push('/admin/products');
+  };
+
+  const handleSaveProduct = () => {
+    // Basic validation
+    if (!name || !price || !stock || !category) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please fill out all required fields.',
+      });
+      return;
+    }
+
+    const newProduct: Product = {
+        id: (mockProducts.length + 2).toString(), // Not a robust way to generate IDs
+        name,
+        description,
+        price: parseFloat(price),
+        category: category as Product['category'],
+        imageUrl: imagePreview || "https://picsum.photos/seed/new-product/600/600",
+        imageHint: 'new product',
+        stock: parseInt(stock, 10),
+    };
+
+    // In a real app, you'd send this to an API.
+    // For this prototype, we'll just log it and show a success message.
+    console.log('Saving new product:', newProduct);
+    
+    // To make it appear in the list for this session, we can push it to the mock data array.
+    // This is a client-side mutation and won't persist.
+    mockProducts.push(newProduct);
+
+    toast({
+      title: 'Product Saved',
+      description: `"${name}" has been added to your store.`,
+    });
+
+    router.push('/admin/products');
+  };
+
 
   return (
     <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
@@ -51,10 +104,10 @@ export default function NewProductPage() {
             New Product
           </h1>
           <div className="hidden items-center gap-2 md:ml-auto md:flex">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={handleDiscard}>
               Discard
             </Button>
-            <Button size="sm">Save Product</Button>
+            <Button size="sm" onClick={handleSaveProduct}>Save Product</Button>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-[1fr_250px] lg:grid-cols-3 lg:gap-8">
@@ -75,6 +128,8 @@ export default function NewProductPage() {
                       type="text"
                       className="w-full"
                       placeholder="e.g. Aether Runners"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                     />
                   </div>
                   <div className="grid gap-3">
@@ -83,6 +138,8 @@ export default function NewProductPage() {
                       id="description"
                       placeholder="e.g. Ultra-lightweight sneakers for the modern urban explorer."
                       className="min-h-32"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
                     />
                   </div>
                 </div>
@@ -99,11 +156,23 @@ export default function NewProductPage() {
                 <div className="grid gap-6 sm:grid-cols-3">
                   <div className="grid gap-3">
                     <Label htmlFor="stock">Stock</Label>
-                    <Input id="stock" type="number" placeholder="50" />
+                    <Input
+                      id="stock"
+                      type="number"
+                      placeholder="50"
+                      value={stock}
+                      onChange={(e) => setStock(e.target.value)}
+                     />
                   </div>
                   <div className="grid gap-3 col-span-2">
                     <Label htmlFor="price">Price (GH₵)</Label>
-                    <Input id="price" type="number" placeholder="120.00" />
+                    <Input
+                      id="price"
+                      type="number"
+                      placeholder="120.00"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                    />
                   </div>
                 </div>
               </CardContent>
@@ -118,14 +187,14 @@ export default function NewProductPage() {
                 <div className="grid gap-6">
                   <div className="grid gap-3">
                     <Label htmlFor="category">Category</Label>
-                    <Select>
+                    <Select value={category} onValueChange={setCategory}>
                       <SelectTrigger id="category" aria-label="Select category">
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="sneakers">Sneakers</SelectItem>
-                        <SelectItem value="shirts">Shirts</SelectItem>
-                        <SelectItem value="accessories">Accessories</SelectItem>
+                        <SelectItem value="Sneakers">Sneakers</SelectItem>
+                        <SelectItem value="Shirts">Shirts</SelectItem>
+                        <SelectItem value="Accessories">Accessories</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -171,10 +240,10 @@ export default function NewProductPage() {
           </div>
         </div>
         <div className="flex items-center justify-center gap-2 md:hidden">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleDiscard}>
             Discard
           </Button>
-          <Button size="sm">Save Product</Button>
+          <Button size="sm" onClick={handleSaveProduct}>Save Product</Button>
         </div>
       </div>
     </div>
