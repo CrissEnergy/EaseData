@@ -12,11 +12,35 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/context/cart-context';
 import { BackButton } from '@/components/back-button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { Review } from '@/lib/types';
+
+const StarRating = ({ rating, setRating, interactive = false }: { rating: number; setRating?: (rating: number) => void; interactive?: boolean; }) => {
+    return (
+        <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                    key={star}
+                    className={`w-5 h-5 ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground/50'} ${interactive ? 'cursor-pointer' : ''}`}
+                    onClick={() => interactive && setRating?.(star)}
+                />
+            ))}
+        </div>
+    );
+};
+
 
 export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const params = useParams();
-  const { addToCart, products: mockProducts } = useCart();
+  const { addToCart, products: mockProducts, addReview } = useCart();
+  
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewerName, setReviewerName] = useState('');
   
   const productId = typeof params.id === 'string' ? params.id : '';
   const product = mockProducts.find((p) => p.id === productId);
@@ -24,6 +48,10 @@ export default function ProductDetailPage() {
   if (!product) {
     notFound();
   }
+  
+  const averageRating = product.reviews && product.reviews.length > 0
+    ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
+    : 0;
 
   const relatedProducts = mockProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3);
 
@@ -38,6 +66,16 @@ export default function ProductDetailPage() {
       addToCart(product, quantity);
     }
   };
+  
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (reviewerName && reviewComment) {
+        addReview(productId, { author: reviewerName, rating: reviewRating, comment: reviewComment });
+        setReviewerName('');
+        setReviewComment('');
+        setReviewRating(5);
+    }
+  }
 
   return (
     <div className="container mx-auto max-w-6xl py-12 px-4">
@@ -61,14 +99,8 @@ export default function ProductDetailPage() {
           <h1 className="text-3xl md:text-4xl font-bold tracking-tighter">{product.name}</h1>
           
           <div className="flex items-center gap-2 mt-2">
-            <div className="flex text-yellow-400">
-                <Star className="w-5 h-5 fill-current" />
-                <Star className="w-5 h-5 fill-current" />
-                <Star className="w-5 h-5 fill-current" />
-                <Star className="w-5 h-5 fill-current" />
-                <Star className="w-5 h-5 fill-current text-muted" />
-            </div>
-            <span className="text-sm text-muted-foreground">(12 reviews)</span>
+            <StarRating rating={averageRating} />
+            <span className="text-sm text-muted-foreground">({product.reviews?.length || 0} reviews)</span>
           </div>
           
           <p className="mt-4 text-foreground/80 text-lg">{product.description}</p>
@@ -93,6 +125,63 @@ export default function ProductDetailPage() {
             </Button>
           </div>
            <p className="text-sm text-muted-foreground mt-4">{product.stock > 0 ? `In Stock: ${product.stock} available` : "Out of Stock"}</p>
+        </div>
+      </div>
+      
+       {/* Reviews Section */}
+      <div className="mt-24">
+        <h2 className="text-3xl font-bold tracking-tighter mb-8 text-center">Customer Reviews</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-6">
+                {product.reviews && product.reviews.length > 0 ? (
+                    product.reviews.map(review => (
+                        <Card key={review.id} className="glass-card">
+                            <CardContent className="p-6">
+                                <div className="flex items-start gap-4">
+                                    <Avatar>
+                                        <AvatarImage src={review.avatarUrl} alt={review.author} />
+                                        <AvatarFallback>{review.author.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <div className="flex justify-between items-center">
+                                            <h3 className="font-semibold">{review.author}</h3>
+                                            <span className="text-xs text-muted-foreground">{new Date(review.date).toLocaleDateString()}</span>
+                                        </div>
+                                        <StarRating rating={review.rating} />
+                                        <p className="mt-2 text-foreground/80">{review.comment}</p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))
+                ) : (
+                    <p className="text-muted-foreground text-center col-span-full">No reviews yet. Be the first to write one!</p>
+                )}
+            </div>
+            <div className="lg:col-span-1">
+                <Card className="glass-card sticky top-24">
+                    <CardHeader>
+                        <CardTitle>Write a Review</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleReviewSubmit} className="space-y-4">
+                             <div className="space-y-2">
+                                <Label htmlFor="reviewerName">Your Name</Label>
+                                <Input id="reviewerName" placeholder="e.g. John Doe" value={reviewerName} onChange={(e) => setReviewerName(e.target.value)} required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Your Rating</Label>
+                                <StarRating rating={reviewRating} setRating={setReviewRating} interactive />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="reviewComment">Your Comment</Label>
+                                <Textarea id="reviewComment" placeholder="What did you think of the product?" value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} required />
+                            </div>
+                            <Button type="submit" className="w-full">Submit Review</Button>
+                        </form>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
       </div>
       

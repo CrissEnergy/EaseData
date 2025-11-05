@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Order, Transaction, DataBundle } from '@/lib/types';
+import type { Product, Order, Transaction, DataBundle, Review } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { mockAdminOrders as initialOrders, mockProducts as initialProducts } from '@/lib/data';
 
@@ -40,6 +40,7 @@ interface CartContextType {
   updateProduct: (productId: string, updatedProduct: Product) => void;
   deleteProduct: (productId: string) => void;
   toggleFeatured: (productId: string) => void;
+  addReview: (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => void;
   transactions: Transaction[];
   addTransaction: (transaction: Transaction) => void;
   deleteTransaction: (transactionId: string) => void;
@@ -104,6 +105,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
         p.id === productId ? { ...p, featured: !p.featured } : p
       )
     );
+  };
+  
+  const addReview = (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => {
+    const newReview: Review = {
+      ...review,
+      id: `review-${Date.now()}`,
+      date: new Date().toISOString().split('T')[0],
+      avatarUrl: `https://i.pravatar.cc/150?u=${review.author.replace(/\s/g, '-')}`
+    };
+
+    setProducts(prevProducts =>
+      prevProducts.map(p => {
+        if (p.id === productId) {
+          const updatedReviews = [newReview, ...(p.reviews || [])];
+          return { ...p, reviews: updatedReviews };
+        }
+        return p;
+      })
+    );
+     toast({
+        title: "Review Submitted",
+        description: "Thank you for your feedback!",
+    });
   };
 
   const addToCart = (product: Product, quantity: number = 1) => {
@@ -262,7 +286,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, transactions, addTransaction, deleteTransaction, purchaseDataBundle }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle }}>
       {children}
     </CartContext.Provider>
   );

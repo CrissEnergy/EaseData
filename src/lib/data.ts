@@ -1,5 +1,5 @@
 
-import type { Product, DataBundle, Order } from './types';
+import type { Product, DataBundle, Order, Review } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getImage = (id: string) => {
@@ -9,6 +9,26 @@ const getImage = (id: string) => {
     hint: img?.imageHint || 'placeholder'
   };
 };
+
+const mockReviews: Review[] = [
+    {
+        id: 'review1',
+        author: 'Jane Doe',
+        rating: 4,
+        comment: "Absolutely love these! So comfortable and stylish. I get compliments every time I wear them.",
+        date: "2024-07-20",
+        avatarUrl: 'https://i.pravatar.cc/150?u=jane-doe'
+    },
+    {
+        id: 'review2',
+        author: 'John Smith',
+        rating: 5,
+        comment: "Excellent quality and perfect fit. The material is soft and it looks great. Highly recommended!",
+        date: "2024-07-18",
+        avatarUrl: 'https://i.pravatar.cc/150?u=john-smith'
+    }
+];
+
 
 export const mockProducts: Product[] = [
   {
@@ -21,6 +41,7 @@ export const mockProducts: Product[] = [
     imageHint: getImage('sneaker-1').hint,
     stock: 50,
     featured: true,
+    reviews: mockReviews,
   },
   {
     id: '2',
@@ -32,6 +53,7 @@ export const mockProducts: Product[] = [
     imageHint: getImage('shirt-1').hint,
     stock: 120,
     featured: true,
+    reviews: [mockReviews[1]],
   },
   {
     id: '3',
@@ -43,6 +65,7 @@ export const mockProducts: Product[] = [
     imageHint: getImage('accessory-1').hint,
     stock: 30,
     featured: true,
+    reviews: [],
   },
   {
     id: '4',
@@ -54,6 +77,7 @@ export const mockProducts: Product[] = [
     imageHint: getImage('sneaker-2').hint,
     stock: 75,
     featured: false,
+    reviews: [],
   },
   {
     id: '5',
@@ -65,6 +89,7 @@ export const mockProducts: Product[] = [
     imageHint: getImage('shirt-2').hint,
     stock: 80,
     featured: false,
+    reviews: [],
   },
   {
     id: '6',
@@ -76,6 +101,7 @@ export const mockProducts: Product[] = [
     imageHint: getImage('accessory-2').hint,
     stock: 60,
     featured: false,
+    reviews: [],
   },
 ];
 

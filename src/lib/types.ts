@@ -8,6 +8,16 @@ export type Product = {
   imageHint: string;
   stock: number;
   featured: boolean;
+  reviews?: Review[];
+};
+
+export type Review = {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  date: string;
+  avatarUrl: string;
 };
 
 export type DataBundle = {
