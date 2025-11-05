@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Image from 'next/image';
@@ -210,13 +211,25 @@ export default function NewProductPage() {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-2">
-                   <Image
+                  {imagePreview ? (
+                    <Image
                       alt="Product image"
                       className="aspect-square w-full rounded-md object-cover"
                       height="300"
-                      src={imagePreview || "https://picsum.photos/seed/placeholder-admin/300/300"}
+                      src={imagePreview}
                       width="300"
                     />
+                  ) : (
+                    <div 
+                      className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed cursor-pointer"
+                      onClick={handleUploadClick}
+                    >
+                      <div className="text-center text-muted-foreground">
+                        <Upload className="h-8 w-8 mx-auto" />
+                        <p className="mt-2 text-sm">Click to upload</p>
+                      </div>
+                    </div>
+                  )}
                   <div className="grid grid-cols-3 gap-2">
                      <button
                       type="button"
