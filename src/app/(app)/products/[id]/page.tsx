@@ -1,9 +1,9 @@
+
 'use client';
 
 import { useState } from 'react';
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
-import { mockProducts } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Star, ShoppingCart, Minus, Plus } from 'lucide-react';
@@ -16,7 +16,7 @@ import { BackButton } from '@/components/back-button';
 export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const params = useParams();
-  const { addToCart } = useCart();
+  const { addToCart, products: mockProducts } = useCart();
   
   const productId = typeof params.id === 'string' ? params.id : '';
   const product = mockProducts.find((p) => p.id === productId);

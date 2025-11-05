@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Image from 'next/image';
@@ -26,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
-import { mockProducts } from '@/lib/data'; // We'll just push to this for demo purposes
+import { useCart } from '@/context/cart-context';
 
 export default function NewProductPage() {
   const [name, setName] = useState('');
@@ -38,6 +37,7 @@ export default function NewProductPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { toast } = useToast();
+  const { products, addProduct } = useCart();
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -70,7 +70,7 @@ export default function NewProductPage() {
     }
 
     const newProduct: Product = {
-        id: (mockProducts.length + 2).toString(), // Not a robust way to generate IDs
+        id: (products.length + 2).toString(), // Not a robust way to generate IDs
         name,
         description,
         price: parseFloat(price),
@@ -79,14 +79,8 @@ export default function NewProductPage() {
         imageHint: 'new product',
         stock: parseInt(stock, 10),
     };
-
-    // In a real app, you'd send this to an API.
-    // For this prototype, we'll just log it and show a success message.
-    console.log('Saving new product:', newProduct);
     
-    // To make it appear in the list for this session, we can push it to the mock data array.
-    // This is a client-side mutation and won't persist.
-    mockProducts.push(newProduct);
+    addProduct(newProduct);
 
     toast({
       title: 'Product Saved',

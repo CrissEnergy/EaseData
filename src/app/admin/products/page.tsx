@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from 'next/image';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -26,10 +28,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockProducts } from '@/lib/data';
 import Link from 'next/link';
+import { useCart } from '@/context/cart-context';
 
 export default function AdminProductsPage() {
+  const { products } = useCart();
   return (
     <Card>
       <CardHeader>
@@ -67,7 +70,7 @@ export default function AdminProductsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockProducts.map((product) => (
+            {products.map((product) => (
               <TableRow key={product.id}>
                 <TableCell className="hidden sm:table-cell">
                   <Image
@@ -110,7 +113,7 @@ export default function AdminProductsPage() {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>1-{mockProducts.length}</strong> of <strong>{mockProducts.length}</strong> products
+          Showing <strong>1-{products.length}</strong> of <strong>{products.length}</strong> products
         </div>
       </CardFooter>
     </Card>

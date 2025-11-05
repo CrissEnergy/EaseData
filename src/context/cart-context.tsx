@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Product, Order } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { mockAdminOrders as initialOrders } from '@/lib/data';
+import { mockAdminOrders as initialOrders, mockProducts as initialProducts } from '@/lib/data';
 
 export type CartItem = {
   product: Product;
@@ -23,6 +23,8 @@ interface CartContextType {
   orders: Order[];
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
   getOrdersForCurrentUser: () => Order[];
+  products: Product[];
+  addProduct: (product: Product) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -34,23 +36,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(250.75);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const { toast } = useToast();
 
   useEffect(() => {
     try {
       const storedCart = localStorage.getItem('cart');
-      if (storedCart) {
-        setCartItems(JSON.parse(storedCart));
-      }
+      if (storedCart) setCartItems(JSON.parse(storedCart));
+
       const storedWallet = localStorage.getItem('walletBalance');
-      if (storedWallet) {
-        setWalletBalance(JSON.parse(storedWallet));
-      }
-       const storedOrders = localStorage.getItem('orders');
+      if (storedWallet) setWalletBalance(JSON.parse(storedWallet));
+
+      const storedOrders = localStorage.getItem('orders');
       if (storedOrders) {
         setOrders(JSON.parse(storedOrders));
       } else {
         setOrders(initialOrders);
+      }
+
+      const storedProducts = localStorage.getItem('products');
+      if (storedProducts) {
+        setProducts(JSON.parse(storedProducts));
+      } else {
+        setProducts(initialProducts);
       }
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
@@ -68,6 +76,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
    useEffect(() => {
     localStorage.setItem('orders', JSON.stringify(orders));
   }, [orders]);
+
+  useEffect(() => {
+    localStorage.setItem('products', JSON.stringify(products));
+  }, [products]);
+
+  const addProduct = (product: Product) => {
+    setProducts(prevProducts => [product, ...prevProducts]);
+  };
 
   const addToCart = (product: Product, quantity: number = 1) => {
     setCartItems(prevItems => {
@@ -163,7 +179,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct }}>
       {children}
     </CartContext.Provider>
   );

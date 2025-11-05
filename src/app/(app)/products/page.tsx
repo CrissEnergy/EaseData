@@ -3,7 +3,6 @@
 
 import React, { useState, useMemo } from 'react';
 import { ProductCard } from '@/components/product-card';
-import { mockProducts } from '@/lib/data';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -14,8 +13,10 @@ import {
 } from '@/components/ui/select';
 import { Search } from 'lucide-react';
 import type { Product } from '@/lib/types';
+import { useCart } from '@/context/cart-context';
 
 export default function ProductsPage() {
+  const { products: mockProducts } = useCart();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
@@ -55,12 +56,12 @@ export default function ProductsPage() {
     }
 
     return products;
-  }, [searchTerm, selectedCategory, sortBy]);
+  }, [searchTerm, selectedCategory, sortBy, mockProducts]);
 
   const categories = useMemo(() => {
     const allCategories = mockProducts.map(p => p.category);
     return ['all', ...Array.from(new Set(allCategories))];
-  }, []);
+  }, [mockProducts]);
 
 
   return (
