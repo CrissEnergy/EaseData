@@ -1,3 +1,4 @@
+
 import { Logo } from '@/components/logo';
 import { Shield } from 'lucide-react';
 import Link from 'next/link';
@@ -40,9 +41,8 @@ export function Footer() {
                 <li><Link href="/privacy" className="text-foreground/60 hover:text-foreground transition-colors">Privacy Policy</Link></li>
                 <li><Link href="/terms" className="text-foreground/60 hover:text-foreground transition-colors">Terms of Service</Link></li>
                  <li>
-                  <Link href="/admin" className="text-foreground/60 hover:text-foreground transition-colors flex items-center gap-2">
-                    <Shield className="h-4 w-4" />
-                    Admin
+                  <Link href="/admin" className="text-foreground/60 hover:text-foreground transition-colors" aria-label="Admin Panel">
+                    <Shield className="h-5 w-5" />
                   </Link>
                 </li>
               </ul>
