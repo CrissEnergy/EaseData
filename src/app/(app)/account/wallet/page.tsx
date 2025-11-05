@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DollarSign, ArrowUp, ArrowDown } from "lucide-react";
+import { DollarSign, ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,12 +22,12 @@ import { Badge } from "@/components/ui/badge";
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
 
-const mockTransactions = [
-  { id: 'txn1', type: 'Purchase', description: 'Order ORD-2024-78921', amount: -165.00, date: '2024-07-15' },
-  { id: 'txn2', type: 'Deposit', description: 'Paystack Deposit', amount: 200.00, date: '2024-07-14' },
-  { id: 'txn3', type: 'Purchase', description: 'Order ORD-2024-78905', amount: -45.00, date: '2024-07-10' },
-  { id: 'txn4', type: 'Purchase', description: 'Order ORD-2024-78853', amount: -310.00, date: '2024-06-28' },
-  { id: 'txn5', type: 'Deposit', description: 'Paystack Deposit', amount: 500.00, date: '2024-06-27' },
+const initialTransactions = [
+  { id: 'txn1', type: 'Purchase' as const, description: 'Order ORD-2024-78921', amount: -165.00, date: '2024-07-15' },
+  { id: 'txn2', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 200.00, date: '2024-07-14' },
+  { id: 'txn3', type: 'Purchase' as const, description: 'Order ORD-2024-78905', amount: -45.00, date: '2024-07-10' },
+  { id: 'txn4', type: 'Purchase' as const, description: 'Order ORD-2024-78853', amount: -310.00, date: '2024-06-28' },
+  { id: 'txn5', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 500.00, date: '2024-06-27' },
 ];
 
 
@@ -35,16 +35,35 @@ export default function WalletPage() {
   const { walletBalance, depositFunds } = useCart();
   const { toast } = useToast();
   const [depositAmount, setDepositAmount] = useState(50);
+  const [transactions, setTransactions] = useState(initialTransactions);
 
   const handleDeposit = () => {
     if(depositAmount > 0) {
       depositFunds(depositAmount);
+      // Add new transaction to history
+      const newTx = {
+        id: `txn${Date.now()}`,
+        type: 'Deposit' as const,
+        description: 'Paystack Deposit',
+        amount: depositAmount,
+        date: new Date().toISOString().split('T')[0],
+      };
+      setTransactions([newTx, ...transactions]);
+
       toast({
         title: "Deposit Successful",
         description: `GH₵${depositAmount.toFixed(2)} has been added to your wallet.`,
       })
     }
   };
+
+  const handleDeleteTransaction = (id: string) => {
+    setTransactions(transactions.filter(tx => tx.id !== id));
+    toast({
+        title: 'Transaction Removed',
+        description: 'The transaction has been removed from your history.',
+    });
+  }
 
   return (
     <div className="container mx-auto max-w-4xl py-12 px-4">
@@ -109,10 +128,11 @@ export default function WalletPage() {
                     <TableHead>Date</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockTransactions.map((tx) => (
+                  {transactions.map((tx) => (
                     <TableRow key={tx.id}>
                       <TableCell className="text-muted-foreground">{tx.date}</TableCell>
                       <TableCell>
@@ -126,6 +146,12 @@ export default function WalletPage() {
                       </TableCell>
                       <TableCell className={`text-right font-medium ${tx.amount > 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {tx.amount > 0 ? '+' : ''}GH₵{tx.amount.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => handleDeleteTransaction(tx.id)}>
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Delete transaction</span>
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
