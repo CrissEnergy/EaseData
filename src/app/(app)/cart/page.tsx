@@ -17,11 +17,7 @@ type CartItem = {
 };
 
 // Mock data, in a real app this would come from a state management solution or user session
-const initialCartItems: CartItem[] = [
-  { product: mockProducts[0], quantity: 1 },
-  { product: mockProducts[2], quantity: 2 },
-  { product: mockProducts[4], quantity: 1 },
-];
+const initialCartItems: CartItem[] = [];
 
 export default function CartPage() {
   const [cartItems, setCartItems] = useState(initialCartItems);
