@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Order, Transaction, DataBundle, Review } from '@/lib/types';
+import type { Product, Order, Transaction, DataBundle, Review, Coupon } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { mockAdminOrders as initialOrders, mockProducts as initialProducts } from '@/lib/data';
 
@@ -14,6 +15,11 @@ const initialTransactions: Transaction[] = [
   { id: 'txn3', type: 'Purchase' as const, description: 'Order ORD-2024-78905', amount: -45.00, date: '2024-07-10' },
   { id: 'txn4', type: 'Purchase' as const, description: 'Order ORD-2024-78853', amount: -310.00, date: '2024-06-28' },
   { id: 'txn5', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 500.00, date: '2024-06-27' },
+];
+
+const initialCoupons: Coupon[] = [
+    { id: 'coupon1', code: 'SUMMER10', type: 'fixed', value: 10, description: 'GH₵10 off your order' },
+    { id: 'coupon2', code: 'SAVE20', type: 'percentage', value: 20, description: '20% off your next purchase' },
 ];
 
 
@@ -45,6 +51,9 @@ interface CartContextType {
   addTransaction: (transaction: Transaction) => void;
   deleteTransaction: (transactionId: string) => void;
   purchaseDataBundle: (bundle: DataBundle) => void;
+  coupons: Coupon[];
+  addCoupon: (coupon: Omit<Coupon, 'id'>) => void;
+  deleteCoupon: (couponId: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -56,6 +65,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+  const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
+
 
   const { toast } = useToast();
 
@@ -75,6 +86,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const storedTransactions = localStorage.getItem('transactions');
       if (storedTransactions) setTransactions(JSON.parse(storedTransactions));
+      
+      const storedCoupons = localStorage.getItem('coupons');
+      if (storedCoupons) setCoupons(JSON.parse(storedCoupons));
 
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
@@ -86,6 +100,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('orders', JSON.stringify(orders)); }, [orders]);
   useEffect(() => { localStorage.setItem('products', JSON.stringify(products)); }, [products]);
   useEffect(() => { localStorage.setItem('transactions', JSON.stringify(transactions)); }, [transactions]);
+  useEffect(() => { localStorage.setItem('coupons', JSON.stringify(coupons)); }, [coupons]);
+
+
+  const addCoupon = (coupon: Omit<Coupon, 'id'>) => {
+    const newCoupon = { ...coupon, id: `coupon-${Date.now()}` };
+    setCoupons(prev => [newCoupon, ...prev]);
+  };
+
+  const deleteCoupon = (couponId: string) => {
+    setCoupons(prev => prev.filter(c => c.id !== couponId));
+  };
+
 
   const addProduct = (product: Product) => {
     setProducts(prevProducts => [product, ...prevProducts]);
@@ -286,7 +312,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon }}>
       {children}
     </CartContext.Provider>
   );

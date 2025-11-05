@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -11,7 +12,7 @@ import { DollarSign, Gift, Edit, ChevronRight } from "lucide-react";
 import { useCart } from '@/context/cart-context';
 
 export default function AccountPage() {
-  const { walletBalance } = useCart();
+  const { walletBalance, coupons } = useCart();
   
   const user = {
     name: "Alex Doe",
@@ -61,8 +62,12 @@ export default function AccountPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-               <p className="text-muted-foreground text-sm">You have 3 active coupons.</p>
-               <Button variant="outline" className="w-full mt-3">View Coupons</Button>
+               <p className="text-muted-foreground text-sm">You have {coupons.length} active coupons.</p>
+               <Button asChild variant="outline" className="w-full mt-3">
+                <Link href="/account/coupons">
+                  View Coupons
+                </Link>
+               </Button>
             </CardContent>
           </Card>
         </div>

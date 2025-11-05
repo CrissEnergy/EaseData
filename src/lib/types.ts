@@ -1,3 +1,4 @@
+
 export type Product = {
   id: string;
   name: string;
@@ -51,4 +52,12 @@ export type Transaction = {
   description: string;
   amount: number;
   date: string;
+};
+
+export type Coupon = {
+  id: string;
+  code: string;
+  type: 'fixed' | 'percentage';
+  value: number;
+  description: string;
 };
