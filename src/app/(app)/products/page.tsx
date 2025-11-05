@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select';
 import { Search } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
 
 
@@ -23,7 +23,7 @@ export default function ProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   
-  const productsCollection = collection(firestore, 'products');
+  const productsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
   const { data: allProducts, isLoading } = useCollection<Product>(productsCollection);
 
   const filteredAndSortedProducts = useMemo(() => {
@@ -88,7 +88,7 @@ export default function ProductsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input 
-            placeholder="Search products..." Ai-jen - automatisk genereret indhold
+            placeholder="Search products..."
             className="pl-10" 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
