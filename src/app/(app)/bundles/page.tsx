@@ -1,8 +1,24 @@
+'use client';
+
 import { mockDataBundles } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Wifi } from "lucide-react";
+import { useCart } from "@/context/cart-context";
+import type { DataBundle } from "@/lib/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
 
 const ProviderIcon = ({ provider }: { provider: string }) => {
   // In a real app, you'd use actual logos.
@@ -20,6 +36,18 @@ const ProviderIcon = ({ provider }: { provider: string }) => {
 
 export default function BundlesPage() {
   const providers = ["MTN", "Telecel", "AirtelTigo"];
+  const { purchaseDataBundle } = useCart();
+  const [selectedBundle, setSelectedBundle] = useState<DataBundle | null>(null);
+
+  const handlePurchaseClick = (bundle: DataBundle) => {
+    setSelectedBundle(bundle);
+  }
+
+  const handleConfirmPurchase = () => {
+    if (selectedBundle) {
+      purchaseDataBundle(selectedBundle);
+    }
+  }
 
   return (
     <div className="container mx-auto max-w-4xl py-12 px-4">
@@ -52,10 +80,28 @@ export default function BundlesPage() {
                     <p className="text-3xl font-bold text-primary">GH₵{bundle.price.toFixed(2)}</p>
                   </CardContent>
                   <div className="p-4 pt-0">
-                     <Button className="w-full">
-                        <Wifi className="mr-2 h-4 w-4" />
-                        Purchase
-                      </Button>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button className="w-full" onClick={() => handlePurchaseClick(bundle)}>
+                            <Wifi className="mr-2 h-4 w-4" />
+                            Purchase
+                          </Button>
+                        </AlertDialogTrigger>
+                        {selectedBundle && (
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Confirm Purchase</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to buy the {selectedBundle.provider} {selectedBundle.packageName} for GH₵{selectedBundle.price.toFixed(2)}? This amount will be deducted from your wallet.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleConfirmPurchase}>Confirm</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        )}
+                      </AlertDialog>
                   </div>
                 </Card>
               ))}

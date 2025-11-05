@@ -33,3 +33,11 @@ export type Order = {
   total: number;
   items?: number;
 };
+
+export type Transaction = {
+  id: string;
+  type: 'Purchase' | 'Deposit' | 'Data Bundle Purchase';
+  description: string;
+  amount: number;
+  date: string;
+};

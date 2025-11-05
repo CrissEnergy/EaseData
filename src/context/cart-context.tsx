@@ -2,9 +2,21 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Order } from '@/lib/types';
+import type { Product, Order, Transaction, DataBundle } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { mockAdminOrders as initialOrders, mockProducts as initialProducts } from '@/lib/data';
+
+// Mock current user
+const MOCK_USER_ID = "alex.doe@example.com";
+
+const initialTransactions: Transaction[] = [
+  { id: 'txn1', type: 'Purchase' as const, description: 'Order ORD-2024-78921', amount: -165.00, date: '2024-07-15' },
+  { id: 'txn2', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 200.00, date: '2024-07-14' },
+  { id: 'txn3', type: 'Purchase' as const, description: 'Order ORD-2024-78905', amount: -45.00, date: '2024-07-10' },
+  { id: 'txn4', type: 'Purchase' as const, description: 'Order ORD-2024-78853', amount: -310.00, date: '2024-06-28' },
+  { id: 'txn5', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 500.00, date: '2024-06-27' },
+];
+
 
 export type CartItem = {
   product: Product;
@@ -29,18 +41,22 @@ interface CartContextType {
   updateProduct: (productId: string, updatedProduct: Product) => void;
   deleteProduct: (productId: string) => void;
   toggleFeatured: (productId: string) => void;
+  transactions: Transaction[];
+  addTransaction: (transaction: Transaction) => void;
+  deleteTransaction: (transactionId: string) => void;
+  purchaseDataBundle: (bundle: DataBundle) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-// Mock current user
-const MOCK_USER_ID = "alex.doe@example.com";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(250.75);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+
   const { toast } = useToast();
 
   useEffect(() => {
@@ -52,38 +68,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (storedWallet) setWalletBalance(JSON.parse(storedWallet));
 
       const storedOrders = localStorage.getItem('orders');
-      if (storedOrders) {
-        setOrders(JSON.parse(storedOrders));
-      } else {
-        setOrders(initialOrders);
-      }
-
+      if (storedOrders) setOrders(JSON.parse(storedOrders));
+      
       const storedProducts = localStorage.getItem('products');
-      if (storedProducts) {
-        setProducts(JSON.parse(storedProducts));
-      } else {
-        setProducts(initialProducts);
-      }
+      if (storedProducts) setProducts(JSON.parse(storedProducts));
+
+      const storedTransactions = localStorage.getItem('transactions');
+      if (storedTransactions) setTransactions(JSON.parse(storedTransactions));
+
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
     }
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cartItems));
-  }, [cartItems]);
-
-  useEffect(() => {
-    localStorage.setItem('walletBalance', JSON.stringify(walletBalance));
-  }, [walletBalance]);
-
-   useEffect(() => {
-    localStorage.setItem('orders', JSON.stringify(orders));
-  }, [orders]);
-
-  useEffect(() => {
-    localStorage.setItem('products', JSON.stringify(products));
-  }, [products]);
+  useEffect(() => { localStorage.setItem('cart', JSON.stringify(cartItems));}, [cartItems]);
+  useEffect(() => { localStorage.setItem('walletBalance', JSON.stringify(walletBalance)); }, [walletBalance]);
+  useEffect(() => { localStorage.setItem('orders', JSON.stringify(orders)); }, [orders]);
+  useEffect(() => { localStorage.setItem('products', JSON.stringify(products)); }, [products]);
+  useEffect(() => { localStorage.setItem('transactions', JSON.stringify(transactions)); }, [transactions]);
 
   const addProduct = (product: Product) => {
     setProducts(prevProducts => [product, ...prevProducts]);
@@ -166,8 +168,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems([]);
   };
 
+  const addTransaction = (transaction: Transaction) => {
+    setTransactions(prev => [transaction, ...prev]);
+  };
+
+  const deleteTransaction = (transactionId: string) => {
+    setTransactions(prev => prev.filter(tx => tx.id !== transactionId));
+  };
+
   const depositFunds = (amount: number) => {
     setWalletBalance(prevBalance => prevBalance + amount);
+    addTransaction({
+      id: `txn${Date.now()}`,
+      type: 'Deposit',
+      description: 'Paystack Deposit',
+      amount: amount,
+      date: new Date().toISOString().split('T')[0],
+    });
   };
 
   const payWithWallet = (amount: number, cartItems: CartItem[]) => {
@@ -184,6 +201,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items: cartItems.length,
     };
     setOrders(prevOrders => [newOrder, ...prevOrders]);
+
+    addTransaction({
+        id: `txn-${newOrder.order}`,
+        type: 'Purchase',
+        description: `Order ${newOrder.order}`,
+        amount: -amount,
+        date: new Date().toISOString().split('T')[0],
+    });
+  };
+
+  const purchaseDataBundle = (bundle: DataBundle) => {
+    if (bundle.price > walletBalance) {
+      toast({
+        variant: 'destructive',
+        title: 'Insufficient Funds',
+        description: `You need GH₵${bundle.price.toFixed(2)} but you only have GH₵${walletBalance.toFixed(2)}.`,
+      });
+      return;
+    }
+    
+    setWalletBalance(prevBalance => prevBalance - bundle.price);
+
+    addTransaction({
+      id: `txn-bundle-${Date.now()}`,
+      type: 'Data Bundle Purchase',
+      description: `${bundle.provider} - ${bundle.packageName}`,
+      amount: -bundle.price,
+      date: new Date().toISOString().split('T')[0],
+    });
+
+    toast({
+      title: 'Bundle Purchased',
+      description: `GH₵${bundle.price.toFixed(2)} has been deducted for your ${bundle.packageName} bundle.`,
+    });
   };
 
   const updateOrderStatus = (orderId: string, status: Order['status']) => {
@@ -199,7 +250,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, transactions, addTransaction, deleteTransaction, purchaseDataBundle }}>
       {children}
     </CartContext.Provider>
   );
