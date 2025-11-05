@@ -25,6 +25,8 @@ interface CartContextType {
   getOrdersForCurrentUser: () => Order[];
   products: Product[];
   addProduct: (product: Product) => void;
+  deleteProduct: (productId: string) => void;
+  toggleFeatured: (productId: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -83,6 +85,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addProduct = (product: Product) => {
     setProducts(prevProducts => [product, ...prevProducts]);
+  };
+
+  const deleteProduct = (productId: string) => {
+    setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
+  };
+  
+  const toggleFeatured = (productId: string) => {
+    setProducts(prevProducts =>
+      prevProducts.map(p =>
+        p.id === productId ? { ...p, featured: !p.featured } : p
+      )
+    );
   };
 
   const addToCart = (product: Product, quantity: number = 1) => {
@@ -179,7 +193,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, deleteProduct, toggleFeatured }}>
       {children}
     </CartContext.Provider>
   );

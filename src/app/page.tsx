@@ -10,6 +10,7 @@ import { Footer } from '@/components/layout/footer';
 
 export default function Home() {
   const { products } = useCart();
+  const featuredProducts = products.filter(p => p.featured);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -51,7 +52,7 @@ export default function Home() {
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {products.slice(0, 3).map((product, i) => (
+              {featuredProducts.map((product, i) => (
                 <div key={product.id} className="animate-in fade-in slide-in-from-bottom-10" style={{ animationDelay: `${i * 100}ms` }}>
                   <ProductCard product={product} />
                 </div>

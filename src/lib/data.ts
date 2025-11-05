@@ -19,6 +19,7 @@ export const mockProducts: Product[] = [
     imageUrl: getImage('sneaker-1').url,
     imageHint: getImage('sneaker-1').hint,
     stock: 50,
+    featured: true,
   },
   {
     id: '2',
@@ -29,6 +30,7 @@ export const mockProducts: Product[] = [
     imageUrl: getImage('shirt-1').url,
     imageHint: getImage('shirt-1').hint,
     stock: 120,
+    featured: true,
   },
   {
     id: '3',
@@ -39,6 +41,7 @@ export const mockProducts: Product[] = [
     imageUrl: getImage('accessory-1').url,
     imageHint: getImage('accessory-1').hint,
     stock: 30,
+    featured: true,
   },
   {
     id: '4',
@@ -49,6 +52,7 @@ export const mockProducts: Product[] = [
     imageUrl: getImage('sneaker-2').url,
     imageHint: getImage('sneaker-2').hint,
     stock: 75,
+    featured: false,
   },
   {
     id: '5',
@@ -59,6 +63,7 @@ export const mockProducts: Product[] = [
     imageUrl: getImage('shirt-2').url,
     imageHint: getImage('shirt-2').hint,
     stock: 80,
+    featured: false,
   },
   {
     id: '6',
@@ -69,6 +74,7 @@ export const mockProducts: Product[] = [
     imageUrl: getImage('accessory-2').url,
     imageHint: getImage('accessory-2').hint,
     stock: 60,
+    featured: false,
   },
 ];
 

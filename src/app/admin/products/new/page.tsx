@@ -78,6 +78,7 @@ export default function NewProductPage() {
         imageUrl: imagePreview || "https://picsum.photos/seed/new-product/600/600",
         imageHint: 'new product',
         stock: parseInt(stock, 10),
+        featured: false,
     };
     
     addProduct(newProduct);

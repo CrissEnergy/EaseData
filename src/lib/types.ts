@@ -7,6 +7,7 @@ export type Product = {
   imageUrl: string;
   imageHint: string;
   stock: number;
+  featured: boolean;
 };
 
 export type DataBundle = {

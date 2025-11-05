@@ -2,7 +2,7 @@
 'use client';
 
 import Image from 'next/image';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +18,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -28,11 +29,42 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 import Link from 'next/link';
 import { useCart } from '@/context/cart-context';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminProductsPage() {
-  const { products } = useCart();
+  const { products, deleteProduct, toggleFeatured } = useCart();
+  const { toast } = useToast();
+
+  const handleDelete = (productId: string, productName: string) => {
+    deleteProduct(productId);
+    toast({
+      title: 'Product Deleted',
+      description: `"${productName}" has been removed from your store.`,
+    });
+  };
+
+  const handleToggleFeatured = (productId: string, productName: string, isFeatured: boolean) => {
+    toggleFeatured(productId);
+    toast({
+      title: 'Product Updated',
+      description: `"${productName}" is ${isFeatured ? 'no longer' : 'now'} a featured product.`,
+    })
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -64,6 +96,9 @@ export default function AdminProductsPage() {
               <TableHead className="hidden md:table-cell">
                 Stock
               </TableHead>
+              <TableHead className="hidden md:table-cell">
+                Featured
+              </TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -91,6 +126,9 @@ export default function AdminProductsPage() {
                 <TableCell className="hidden md:table-cell">
                   {product.stock}
                 </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  {product.featured && <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />}
+                </TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -102,7 +140,27 @@ export default function AdminProductsPage() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Delete</DropdownMenuItem>
+                       <DropdownMenuItem onClick={() => handleToggleFeatured(product.id, product.name, product.featured)}>
+                        {product.featured ? 'Remove from Featured' : 'Add to Featured'}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                       <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">Delete</DropdownMenuItem>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete the product "{product.name}".
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(product.id, product.name)}>Delete</AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
