@@ -23,7 +23,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const cartItemCount = 2; // Mock data
+  const cartItemCount = 0; // Mock data
   const isLoggedIn = true; // Mock data
 
   return (
