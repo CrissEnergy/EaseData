@@ -80,7 +80,6 @@ export function Header() {
                 <DropdownMenuItem asChild><Link href="/account">Profile</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/account/wallet">Wallet</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/account/orders">Orders</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href="/admin">Admin</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>Log out</DropdownMenuItem>
               </DropdownMenuContent>
