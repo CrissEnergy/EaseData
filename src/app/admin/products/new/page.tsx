@@ -1,5 +1,8 @@
 
+'use client';
+
 import Image from 'next/image';
+import { useState, useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -21,6 +24,25 @@ import {
 } from '@/components/ui/select';
 
 export default function NewProductPage() {
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+
   return (
     <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
       <div className="mx-auto grid max-w-[59rem] flex-1 auto-rows-max gap-4">
@@ -41,7 +63,7 @@ export default function NewProductPage() {
               <CardHeader>
                 <CardTitle>Product Details</CardTitle>
                 <CardDescription>
-                  Lipsum dolor sit amet, consectetur adipiscing elit
+                  Provide the name, description, and other details for your new product.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -52,14 +74,14 @@ export default function NewProductPage() {
                       id="name"
                       type="text"
                       className="w-full"
-                      defaultValue="Aether Runners"
+                      placeholder="e.g. Aether Runners"
                     />
                   </div>
                   <div className="grid gap-3">
                     <Label htmlFor="description">Description</Label>
                     <Textarea
                       id="description"
-                      defaultValue="Ultra-lightweight sneakers for the modern urban explorer. Perfect for all-day comfort and style."
+                      placeholder="e.g. Ultra-lightweight sneakers for the modern urban explorer."
                       className="min-h-32"
                     />
                   </div>
@@ -68,20 +90,20 @@ export default function NewProductPage() {
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Stock</CardTitle>
+                <CardTitle>Stock & Pricing</CardTitle>
                 <CardDescription>
-                  Lipsum dolor sit amet, consectetur adipiscing elit
+                  Manage inventory and set the price for your product.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-6 sm:grid-cols-3">
                   <div className="grid gap-3">
                     <Label htmlFor="stock">Stock</Label>
-                    <Input id="stock" type="number" defaultValue="50" />
+                    <Input id="stock" type="number" placeholder="50" />
                   </div>
                   <div className="grid gap-3 col-span-2">
                     <Label htmlFor="price">Price (GH₵)</Label>
-                    <Input id="price" type="number" defaultValue="120.00" />
+                    <Input id="price" type="number" placeholder="120.00" />
                   </div>
                 </div>
               </CardContent>
@@ -119,36 +141,29 @@ export default function NewProductPage() {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-2">
-                  <Image
-                    alt="Product image"
-                    className="aspect-square w-full rounded-md object-cover"
-                    height="300"
-                    src="https://picsum.photos/seed/placeholder-admin/300/300"
-                    width="300"
-                  />
+                   <Image
+                      alt="Product image"
+                      className="aspect-square w-full rounded-md object-cover"
+                      height="300"
+                      src={imagePreview || "https://picsum.photos/seed/placeholder-admin/300/300"}
+                      width="300"
+                    />
                   <div className="grid grid-cols-3 gap-2">
-                    <button>
-                      <Image
-                        alt="Product image"
-                        className="aspect-square w-full rounded-md object-cover"
-                        height="84"
-                        src="https://picsum.photos/seed/placeholder-admin-1/84/84"
-                        width="84"
-                      />
-                    </button>
-                    <button>
-                      <Image
-                        alt="Product image"
-                        className="aspect-square w-full rounded-md object-cover"
-                        height="84"
-                        src="https://picsum.photos/seed/placeholder-admin-2/84/84"
-                        width="84"
-                      />
-                    </button>
-                    <button className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed">
+                     <button
+                      type="button"
+                      className="flex aspect-square w-full items-center justify-center rounded-md border border-dashed"
+                      onClick={handleUploadClick}
+                    >
                       <Upload className="h-4 w-4 text-muted-foreground" />
                       <span className="sr-only">Upload</span>
                     </button>
+                    <Input
+                      ref={fileInputRef}
+                      type="file"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                    />
                   </div>
                 </div>
               </CardContent>
