@@ -22,21 +22,39 @@ import { Badge } from "@/components/ui/badge";
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
+import { usePaystackPayment } from 'react-paystack';
+import type { PaystackProps } from 'react-paystack/dist/types';
 
 export default function WalletPage() {
   const { walletBalance, depositFunds, transactions, deleteTransaction } = useCart();
   const { toast } = useToast();
   const [depositAmount, setDepositAmount] = useState(50);
 
-  const handleDeposit = () => {
-    if(depositAmount > 0) {
-      depositFunds(depositAmount);
-      toast({
-        title: "Deposit Successful",
-        description: `GH₵${depositAmount.toFixed(2)} has been added to your wallet.`,
-      })
-    }
+  const paystackConfig: PaystackProps = {
+      reference: (new Date()).getTime().toString(),
+      email: "user@example.com", // In a real app, use the logged-in user's email
+      amount: depositAmount * 100, // Amount in kobo
+      publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
+
+  const onPaymentSuccess = (reference: any) => {
+    depositFunds(depositAmount);
+    toast({
+        title: "Deposit Successful",
+        description: `GH₵${depositAmount.toFixed(2)} has been added to your wallet. Ref: ${reference.reference}`,
+    });
+  };
+
+  const onPaymentClose = () => {
+    toast({
+        variant: "destructive",
+        title: "Payment window closed",
+        description: "The payment process was not completed.",
+    });
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+  
 
   const handleDeleteTransaction = (id: string) => {
     deleteTransaction(id);
@@ -83,8 +101,7 @@ export default function WalletPage() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Deposit Funds</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Enter the amount you wish to deposit into your wallet.
-                        This will simulate a Paystack transaction.
+                        Enter the amount you wish to deposit into your wallet. You will be redirected to Paystack to complete the payment.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <div className="py-4">
@@ -101,7 +118,7 @@ export default function WalletPage() {
                     </div>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDeposit}>Proceed</AlertDialogAction>
+                      <AlertDialogAction onClick={() => initializePayment({onSuccess: onPaymentSuccess, onClose: onPaymentClose})}>Proceed to Paystack</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
