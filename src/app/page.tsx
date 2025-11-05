@@ -1,16 +1,22 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, Box, CheckCircle, Smartphone } from 'lucide-react';
 import { ProductCard } from '@/components/product-card';
-import { useCart } from '@/context/cart-context';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { useCollection, useFirestore } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Product } from '@/lib/types';
 
 export default function Home() {
-  const { products } = useCart();
-  const featuredProducts = products.filter(p => p.featured);
+  const firestore = useFirestore();
+  const productsCollection = collection(firestore, 'products');
+  const featuredQuery = query(productsCollection, where('featured', '==', true));
+  const { data: featuredProducts } = useCollection<Product>(featuredQuery);
+
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -52,7 +58,7 @@ export default function Home() {
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredProducts.map((product, i) => (
+              {featuredProducts?.map((product, i) => (
                 <div key={product.id} className="animate-in fade-in slide-in-from-bottom-10" style={{ animationDelay: `${i * 100}ms` }}>
                   <ProductCard product={product} />
                 </div>

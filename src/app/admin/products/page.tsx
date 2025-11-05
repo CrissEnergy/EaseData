@@ -40,17 +40,21 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-
+import { collection, doc } from 'firebase/firestore';
 import Link from 'next/link';
-import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
+import { useCollection, useFirestore, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import type { Product } from '@/lib/types';
 
 export default function AdminProductsPage() {
-  const { products, deleteProduct, toggleFeatured } = useCart();
+  const firestore = useFirestore();
+  const productsCollection = collection(firestore, 'products');
+  const { data: products, isLoading } = useCollection<Product>(productsCollection);
   const { toast } = useToast();
 
   const handleDelete = (productId: string, productName: string) => {
-    deleteProduct(productId);
+    const productDoc = doc(firestore, 'products', productId);
+    deleteDocumentNonBlocking(productDoc);
     toast({
       title: 'Product Deleted',
       description: `"${productName}" has been removed from your store.`,
@@ -58,11 +62,16 @@ export default function AdminProductsPage() {
   };
 
   const handleToggleFeatured = (productId: string, productName: string, isFeatured: boolean) => {
-    toggleFeatured(productId);
+    const productDoc = doc(firestore, 'products', productId);
+    updateDocumentNonBlocking(productDoc, { featured: !isFeatured });
     toast({
       title: 'Product Updated',
       description: `"${productName}" is ${isFeatured ? 'no longer' : 'now'} a featured product.`,
     })
+  }
+  
+  if (isLoading) {
+    return <div>Loading products...</div>
   }
 
   return (
@@ -105,7 +114,7 @@ export default function AdminProductsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {products.map((product) => (
+            {products?.map((product) => (
               <TableRow key={product.id}>
                 <TableCell className="hidden sm:table-cell">
                   <Image
@@ -118,13 +127,13 @@ export default function AdminProductsPage() {
                 </TableCell>
                 <TableCell className="font-medium">{product.name}</TableCell>
                 <TableCell>
-                  <Badge variant={product.stock > 0 ? 'outline' : 'destructive'}>
-                    {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
+                  <Badge variant={product.inventory > 0 ? 'outline' : 'destructive'}>
+                    {product.inventory > 0 ? 'In Stock' : 'Out of Stock'}
                   </Badge>
                 </TableCell>
                 <TableCell>GH₵{product.price.toFixed(2)}</TableCell>
                 <TableCell className="hidden md:table-cell">
-                  {product.stock}
+                  {product.inventory}
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   {product.featured && <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />}
@@ -173,7 +182,7 @@ export default function AdminProductsPage() {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>1-{products.length}</strong> of <strong>{products.length}</strong> products
+          Showing <strong>1-{products?.length || 0}</strong> of <strong>{products?.length || 0}</strong> products
         </div>
       </CardFooter>
     </Card>

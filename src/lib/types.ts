@@ -7,7 +7,7 @@ export type Product = {
   category: 'Sneakers' | 'Shirts' | 'Accessories' | 'Data';
   imageUrl: string;
   imageHint: string;
-  stock: number;
+  inventory: number;
   featured: boolean;
   reviews?: Review[];
 };

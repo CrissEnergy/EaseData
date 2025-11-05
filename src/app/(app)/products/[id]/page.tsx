@@ -16,7 +16,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { Review } from '@/lib/types';
+import type { Review, Product } from '@/lib/types';
+import { useDoc, useCollection, useFirestore } from '@/firebase';
+import { collection, doc, query, where } from 'firebase/firestore';
+
 
 const StarRating = ({ rating, setRating, interactive = false }: { rating: number; setRating?: (rating: number) => void; interactive?: boolean; }) => {
     return (
@@ -36,14 +39,26 @@ const StarRating = ({ rating, setRating, interactive = false }: { rating: number
 export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const params = useParams();
-  const { addToCart, products: mockProducts, addReview } = useCart();
+  const { addToCart, addReview } = useCart();
+  const firestore = useFirestore();
   
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewerName, setReviewerName] = useState('');
   
   const productId = typeof params.id === 'string' ? params.id : '';
-  const product = mockProducts.find((p) => p.id === productId);
+  const productDocRef = doc(firestore, 'products', productId);
+  const { data: product, isLoading } = useDoc<Product>(productDocRef);
+
+  const productsCollection = collection(firestore, 'products');
+  const relatedQuery = product ? query(productsCollection, where('category', '==', product.category)) : null;
+  const { data: relatedProductsData } = useCollection<Product>(relatedQuery);
+  const relatedProducts = relatedProductsData?.filter(p => p.id !== productId).slice(0, 3) || [];
+
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   if (!product) {
     notFound();
@@ -53,10 +68,9 @@ export default function ProductDetailPage() {
     ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
     : 0;
 
-  const relatedProducts = mockProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3);
 
   const updateQuantity = (newQuantity: number) => {
-    if (newQuantity >= 1 && newQuantity <= product.stock) {
+    if (newQuantity >= 1 && newQuantity <= product.inventory) {
       setQuantity(newQuantity);
     }
   };
@@ -124,7 +138,7 @@ export default function ProductDetailPage() {
               Add to Cart
             </Button>
           </div>
-           <p className="text-sm text-muted-foreground mt-4">{product.stock > 0 ? `In Stock: ${product.stock} available` : "Out of Stock"}</p>
+           <p className="text-sm text-muted-foreground mt-4">{product.inventory > 0 ? `In Stock: ${product.inventory} available` : "Out of Stock"}</p>
         </div>
       </div>
       

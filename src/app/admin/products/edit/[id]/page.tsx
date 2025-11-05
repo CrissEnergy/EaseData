@@ -25,16 +25,21 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
-import { useCart } from '@/context/cart-context';
+import { useDoc, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
+
 
 export default function EditProductPage() {
   const router = useRouter();
   const params = useParams();
-  const { products, updateProduct } = useCart();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const [product, setProduct] = useState<Product | null>(null);
+  const productId = params.id as string;
+  const productDocRef = doc(firestore, 'products', productId);
+  const { data: product, isLoading } = useDoc<Product>(productDocRef);
+
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [stock, setStock] = useState('');
@@ -43,22 +48,23 @@ export default function EditProductPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   useEffect(() => {
-    const productId = params.id as string;
-    const productToEdit = products.find(p => p.id === productId);
-
-    if (productToEdit) {
-      setProduct(productToEdit);
-      setName(productToEdit.name);
-      setDescription(productToEdit.description);
-      setStock(productToEdit.stock.toString());
-      setPrice(productToEdit.price.toString());
-      setCategory(productToEdit.category);
-      setImagePreview(productToEdit.imageUrl);
-    } else {
-        notFound();
+    if (product) {
+      setName(product.name);
+      setDescription(product.description);
+      setStock(product.inventory.toString());
+      setPrice(product.price.toString());
+      setCategory(product.category);
+      setImagePreview(product.imageUrl);
     }
-  }, [params.id, products]);
+  }, [product]);
 
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+  
+  if (!product && !isLoading) {
+      notFound();
+  }
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -89,17 +95,16 @@ export default function EditProductPage() {
       return;
     }
 
-    const updatedProduct: Product = {
-      ...product,
+    const updatedProductData = {
       name,
       description,
       price: parseFloat(price),
-      category: category as Product['category'],
+      category,
       imageUrl: imagePreview || "https://picsum.photos/seed/placeholder/600/600",
-      stock: parseInt(stock, 10),
+      inventory: parseInt(stock, 10),
     };
     
-    updateProduct(product.id, updatedProduct);
+    updateDocumentNonBlocking(productDocRef, updatedProductData);
 
     toast({
       title: 'Product Updated',
@@ -108,11 +113,6 @@ export default function EditProductPage() {
 
     router.push('/admin/products');
   };
-
-  if (!product) {
-      return <div>Loading...</div>; // Or a skeleton loader
-  }
-
 
   return (
     <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">

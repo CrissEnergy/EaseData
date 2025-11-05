@@ -4,7 +4,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Product, Order, Transaction, DataBundle, Review, Coupon, Customer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { mockAdminOrders as initialOrders, mockProducts as initialProducts, mockDataBundles as initialDataBundles, mockCustomers as initialCustomers } from '@/lib/data';
+import { mockAdminOrders as initialOrders, mockDataBundles as initialDataBundles, mockCustomers as initialCustomers } from '@/lib/data';
 
 // Mock current user
 const MOCK_USER_ID = "akwasi.owusu@example.com";
@@ -43,11 +43,6 @@ interface CartContextType {
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
   deleteOrder: (orderId: string) => void;
   getOrdersForCurrentUser: () => Order[];
-  products: Product[];
-  addProduct: (product: Omit<Product, 'id' | 'featured' | 'reviews'>) => void;
-  updateProduct: (productId: string, updatedProduct: Product) => void;
-  deleteProduct: (productId: string) => void;
-  toggleFeatured: (productId: string) => void;
   addReview: (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => void;
   transactions: Transaction[];
   addTransaction: (transaction: Omit<Transaction, 'id' | 'date'>) => void;
@@ -71,7 +66,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(250.75);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
-  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
   const [dataBundles, setDataBundles] = useState<DataBundle[]>(initialDataBundles);
@@ -123,55 +117,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const deleteCoupon = (couponId: string) => {
     setCoupons(prev => prev.filter(c => c.id !== couponId));
   };
-
-
-  const addProduct = (product: Omit<Product, 'id'|'featured'|'reviews'>) => {
-    const newProduct: Product = { 
-        ...product,
-        id: `prod-${Date.now()}`,
-        featured: false,
-        reviews: [],
-     };
-    setProducts(prevProducts => [newProduct, ...prevProducts]);
-  };
-
-  const updateProduct = (productId: string, updatedProduct: Product) => {
-    setProducts(prevProducts => prevProducts.map(p => p.id === productId ? updatedProduct : p));
-  };
-
-  const deleteProduct = (productId: string) => {
-    setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
-  };
   
   const deleteCustomer = (customerId: string) => {
       setCustomers(prev => prev.filter(c => c.id !== customerId));
   }
   
-  const toggleFeatured = (productId: string) => {
-    setProducts(prevProducts =>
-      prevProducts.map(p =>
-        p.id === productId ? { ...p, featured: !p.featured } : p
-      )
-    );
-  };
-  
   const addReview = (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => {
-    const newReview: Review = {
-      ...review,
-      id: `review-${Date.now()}`,
-      date: new Date().toISOString().split('T')[0],
-      avatarUrl: `https://i.pravatar.cc/150?u=${review.author.replace(/\s/g, '-')}`
-    };
-
-    setProducts(prevProducts =>
-      prevProducts.map(p => {
-        if (p.id === productId) {
-          const updatedReviews = [newReview, ...(p.reviews || [])];
-          return { ...p, reviews: updatedReviews };
-        }
-        return p;
-      })
-    );
+    // This function will need to be updated to write to Firestore.
+    console.log("Adding review for product:", productId, review);
      toast({
         title: "Review Submitted",
         description: "Thank you for your feedback!",
@@ -341,7 +294,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle, customers, deleteCustomer }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle, customers, deleteCustomer }}>
       {children}
     </CartContext.Provider>
   );

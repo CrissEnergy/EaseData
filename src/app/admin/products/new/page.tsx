@@ -24,8 +24,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import type { Product } from '@/lib/types';
-import { useCart } from '@/context/cart-context';
+import { addDocumentNonBlocking, useFirestore } from '@/firebase';
+import { collection } from 'firebase/firestore';
+
 
 export default function NewProductPage() {
   const [name, setName] = useState('');
@@ -37,7 +38,7 @@ export default function NewProductPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { toast } = useToast();
-  const { products, addProduct } = useCart();
+  const firestore = useFirestore();
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -59,7 +60,6 @@ export default function NewProductPage() {
   };
 
   const handleSaveProduct = () => {
-    // Basic validation
     if (!name || !price || !stock || !category) {
       toast({
         variant: 'destructive',
@@ -69,19 +69,20 @@ export default function NewProductPage() {
       return;
     }
 
-    const newProduct: Product = {
-        id: (products.length + 2).toString(), // Not a robust way to generate IDs
-        name,
-        description,
-        price: parseFloat(price),
-        category: category as Product['category'],
-        imageUrl: imagePreview || "https://picsum.photos/seed/new-product/600/600",
-        imageHint: 'new product',
-        stock: parseInt(stock, 10),
-        featured: false,
+    const newProduct = {
+      name,
+      description,
+      price: parseFloat(price),
+      category,
+      imageUrl: imagePreview || "https://picsum.photos/seed/new-product/600/600",
+      imageHint: 'new product',
+      inventory: parseInt(stock, 10),
+      featured: false,
+      reviews: [],
     };
-    
-    addProduct(newProduct);
+
+    const productsCollection = collection(firestore, 'products');
+    addDocumentNonBlocking(productsCollection, newProduct);
 
     toast({
       title: 'Product Saved',

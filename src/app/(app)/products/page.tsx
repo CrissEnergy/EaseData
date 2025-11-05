@@ -13,16 +13,23 @@ import {
 } from '@/components/ui/select';
 import { Search } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import { useCart } from '@/context/cart-context';
+import { useCollection, useFirestore } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
+
 
 export default function ProductsPage() {
-  const { products: mockProducts } = useCart();
+  const firestore = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
+  
+  const productsCollection = collection(firestore, 'products');
+  const { data: allProducts, isLoading } = useCollection<Product>(productsCollection);
 
   const filteredAndSortedProducts = useMemo(() => {
-    let products: Product[] = [...mockProducts];
+    if (!allProducts) return [];
+    
+    let products: Product[] = [...allProducts];
 
     // Filter by search term
     if (searchTerm) {
@@ -46,22 +53,26 @@ export default function ProductsPage() {
         products.sort((a, b) => b.price - a.price);
         break;
       case 'newest':
-        // Assuming higher ID is newer. In a real app, you'd use a timestamp.
-        products.sort((a, b) => parseInt(b.id) - parseInt(a.id));
+        // Firestore documents don't have a reliable auto-incrementing ID.
+        // For "newest", you'd typically sort by a timestamp field.
+        // Assuming no timestamp, we'll sort by name as a fallback.
+        products.sort((a, b) => a.name.localeCompare(b.name));
         break;
       case 'featured':
       default:
-        // Default order is mockProducts order
+        // Default order from firestore is fine, or sort by featured status
+        products.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
         break;
     }
 
     return products;
-  }, [searchTerm, selectedCategory, sortBy, mockProducts]);
+  }, [searchTerm, selectedCategory, sortBy, allProducts]);
 
   const categories = useMemo(() => {
-    const allCategories = mockProducts.map(p => p.category);
+    if (!allProducts) return [];
+    const allCategories = allProducts.map(p => p.category);
     return ['all', ...Array.from(new Set(allCategories))];
-  }, [mockProducts]);
+  }, [allProducts]);
 
 
   return (
@@ -77,7 +88,7 @@ export default function ProductsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input 
-            placeholder="Search products..." 
+            placeholder="Search products..." Ai-jen - automatisk genereret indhold
             className="pl-10" 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -111,7 +122,11 @@ export default function ProductsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-        {filteredAndSortedProducts.length > 0 ? (
+        {isLoading ? (
+            <div className="col-span-full text-center py-20">
+                <p>Loading products...</p>
+            </div>
+        ) : filteredAndSortedProducts.length > 0 ? (
           filteredAndSortedProducts.map((product, i) => (
             <div key={product.id} className="animate-in fade-in slide-in-from-bottom-10" style={{ animationDelay: `${i * 50}ms`, animationFillMode: 'backwards' }}>
               <ProductCard product={product} />
