@@ -40,6 +40,8 @@ import {
 import { MoreHorizontal, File, Package, Wifi, Trash2, ChevronDown } from "lucide-react"
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/hooks/use-toast";
+import { CSVLink } from "react-csv";
+import type { Order } from "@/lib/types";
 
 export default function AdminOrdersPage() {
   const { orders, updateOrderStatus, deleteOrder } = useCart();
@@ -61,6 +63,29 @@ export default function AdminOrdersPage() {
         variant: 'destructive'
     })
   }
+  
+  const handleExportNotice = (fileType: string) => {
+    toast({
+      title: "Coming Soon!",
+      description: `Exporting as ${fileType} is currently in development.`,
+    });
+  };
+
+  const csvHeaders = [
+    { label: "Order ID", key: "order" },
+    { label: "Customer", key: "customer" },
+    { label: "Email", key: "email" },
+    { label: "Date", key: "date" },
+    { label: "Status", key: "status" },
+    { label: "Total", key: "total" },
+    { label: "Items", key: "items" },
+    { label: "Type", key: "type" },
+  ];
+
+  const csvData = orders.map(o => ({
+    ...o,
+    type: o.type ?? 'Product',
+  }));
 
   return (
      <Card>
@@ -80,9 +105,18 @@ export default function AdminOrdersPage() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem>Export as PDF</DropdownMenuItem>
-                <DropdownMenuItem>Export as Word</DropdownMenuItem>
-                <DropdownMenuItem>Export as Excel</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExportNotice('PDF')}>Export as PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExportNotice('Word')}>Export as Word</DropdownMenuItem>
+                 <DropdownMenuItem>
+                    <CSVLink 
+                        data={csvData}
+                        headers={csvHeaders}
+                        filename={"orders-export.csv"}
+                        className="w-full h-full text-left"
+                        >
+                        Export as Excel (CSV)
+                    </CSVLink>
+                </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
       </CardHeader>
