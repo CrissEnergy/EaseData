@@ -81,7 +81,7 @@ export default function AdminOrdersPage() {
     ...o,
     total: o.total.toFixed(2),
     type: o.type ?? 'Product',
-    products: o.products.map(p => `${p.name} (x${p.quantity})`).join(', '),
+    products: (o.products || []).map(p => `${p.name} (x${p.quantity})`).join(', '),
   }));
 
   return (
@@ -145,7 +145,7 @@ export default function AdminOrdersPage() {
               </TableCell>
                <TableCell className="hidden sm:table-cell">
                 <div className="flex flex-col">
-                  {order.products.map(p => (
+                  {(order.products || []).map(p => (
                     <span key={p.name} className="text-sm">{p.name} (x{p.quantity})</span>
                   ))}
                 </div>
