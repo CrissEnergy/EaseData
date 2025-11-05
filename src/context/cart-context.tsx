@@ -87,26 +87,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const storedWallet = localStorage.getItem('walletBalance');
       if (storedWallet) setWalletBalance(JSON.parse(storedWallet));
-
-      const storedOrders = localStorage.getItem('orders');
-      if (storedOrders) setOrders(JSON.parse(storedOrders));
-      
-      const storedProducts = localStorage.getItem('products');
-      if (storedProducts) setProducts(JSON.parse(storedProducts));
-
-      const storedTransactions = localStorage.getItem('transactions');
-      if (storedTransactions) setTransactions(JSON.parse(storedTransactions));
-      
-      const storedCoupons = localStorage.getItem('coupons');
-      if (storedCoupons) setCoupons(JSON.parse(storedCoupons));
-
-      const storedBundles = localStorage.getItem('dataBundles');
-      if (storedBundles) setDataBundles(JSON.parse(storedBundles));
-      
-      const storedCustomers = localStorage.getItem('customers');
-      if (storedCustomers) setCustomers(JSON.parse(storedCustomers));
-
-
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
     }
@@ -114,12 +94,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { localStorage.setItem('cart', JSON.stringify(cartItems));}, [cartItems]);
   useEffect(() => { localStorage.setItem('walletBalance', JSON.stringify(walletBalance)); }, [walletBalance]);
-  useEffect(() => { localStorage.setItem('orders', JSON.stringify(orders)); }, [orders]);
-  useEffect(() => { localStorage.setItem('products', JSON.stringify(products)); }, [products]);
-  useEffect(() => { localStorage.setItem('transactions', JSON.stringify(transactions)); }, [transactions]);
-  useEffect(() => { localStorage.setItem('coupons', JSON.stringify(coupons)); }, [coupons]);
-  useEffect(() => { localStorage.setItem('dataBundles', JSON.stringify(dataBundles)); }, [dataBundles]);
-  useEffect(() => { localStorage.setItem('customers', JSON.stringify(customers)); }, [customers]);
 
 
   const addBundle = (bundle: Omit<DataBundle, 'id'>) => {
