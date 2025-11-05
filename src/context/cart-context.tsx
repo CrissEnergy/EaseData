@@ -2,9 +2,9 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Order, Transaction, DataBundle, Review, Coupon } from '@/lib/types';
+import type { Product, Order, Transaction, DataBundle, Review, Coupon, Customer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { mockAdminOrders as initialOrders, mockProducts as initialProducts, mockDataBundles as initialDataBundles } from '@/lib/data';
+import { mockAdminOrders as initialOrders, mockProducts as initialProducts, mockDataBundles as initialDataBundles, mockCustomers as initialCustomers } from '@/lib/data';
 
 // Mock current user
 const MOCK_USER_ID = "akwasi.owusu@example.com";
@@ -59,6 +59,8 @@ interface CartContextType {
   addBundle: (bundle: Omit<DataBundle, 'id'>) => void;
   updateBundle: (bundleId: string, updatedBundle: DataBundle) => void;
   deleteBundle: (bundleId: string) => void;
+  customers: Customer[];
+  deleteCustomer: (customerId: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -72,6 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
   const [dataBundles, setDataBundles] = useState<DataBundle[]>(initialDataBundles);
+  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
 
 
   const { toast } = useToast();
@@ -98,6 +101,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const storedBundles = localStorage.getItem('dataBundles');
       if (storedBundles) setDataBundles(JSON.parse(storedBundles));
+      
+      const storedCustomers = localStorage.getItem('customers');
+      if (storedCustomers) setCustomers(JSON.parse(storedCustomers));
+
 
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
@@ -111,6 +118,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('transactions', JSON.stringify(transactions)); }, [transactions]);
   useEffect(() => { localStorage.setItem('coupons', JSON.stringify(coupons)); }, [coupons]);
   useEffect(() => { localStorage.setItem('dataBundles', JSON.stringify(dataBundles)); }, [dataBundles]);
+  useEffect(() => { localStorage.setItem('customers', JSON.stringify(customers)); }, [customers]);
 
 
   const addBundle = (bundle: Omit<DataBundle, 'id'>) => {
@@ -159,6 +167,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const deleteProduct = (productId: string) => {
     setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
   };
+  
+  const deleteCustomer = (customerId: string) => {
+      setCustomers(prev => prev.filter(c => c.id !== customerId));
+  }
   
   const toggleFeatured = (productId: string) => {
     setProducts(prevProducts =>
@@ -350,7 +362,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle, customers, deleteCustomer }}>
       {children}
     </CartContext.Provider>
   );

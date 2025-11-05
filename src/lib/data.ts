@@ -1,5 +1,5 @@
 
-import type { Product, DataBundle, Order, Review } from './types';
+import type { Product, DataBundle, Order, Review, Customer } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getImage = (id: string) => {
@@ -197,4 +197,12 @@ export const mockAdminOrders: Order[] = [
     items: 1,
     type: 'Product',
   },
+];
+
+export const mockCustomers: Customer[] = [
+  { id: 'cust1', name: 'Akwasi Owusu', email: 'akwasi.owusu@example.com', phone: '+233 24 123 4567', signupDate: '2024-01-15' },
+  { id: 'cust2', name: 'Ama Serwaa', email: 'ama.serwaa@example.com', phone: '+233 55 987 6543', signupDate: '2024-02-20' },
+  { id: 'cust3', name: 'Yaw Boateng', email: 'yaw.boateng@example.com', phone: '+233 20 555 1234', signupDate: '2024-03-10' },
+  { id: 'cust4', name: 'Esi Amponsah', email: 'esi.amponsah@example.com', phone: '+233 50 111 2222', signupDate: '2024-04-05' },
+  { id: 'cust5', name: 'Kwame Nkrumah', email: 'kwame.nkrumah@example.com', phone: '+233 26 333 4444', signupDate: '2024-05-21' },
 ];

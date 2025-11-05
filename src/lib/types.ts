@@ -61,3 +61,11 @@ export type Coupon = {
   value: number;
   description: string;
 };
+
+export type Customer = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  signupDate: string;
+}
