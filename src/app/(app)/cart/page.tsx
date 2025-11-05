@@ -9,10 +9,12 @@ import { Separator } from '@/components/ui/separator';
 import { CreditCard, Minus, Plus, Trash2, Wallet } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, walletBalance, payWithWallet, clearCart } = useCart();
   const { toast } = useToast();
+  const router = useRouter();
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shipping = subtotal > 0 ? 10.00 : 0;
@@ -27,12 +29,13 @@ export default function CartPage() {
         description: "Please deposit more funds to your wallet to complete this purchase.",
       });
     } else {
-      payWithWallet(total);
+      payWithWallet(total, cartItems);
       clearCart();
       toast({
         title: "Payment Successful!",
         description: `GH₵${total.toFixed(2)} has been deducted from your wallet. Your order is confirmed.`,
       });
+      router.push('/account/orders');
     }
   };
 

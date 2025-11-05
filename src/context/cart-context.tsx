@@ -1,8 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product } from '@/lib/types';
+import type { Product, Order } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { mockAdminOrders as initialOrders } from '@/lib/data';
 
 export type CartItem = {
   product: Product;
@@ -18,14 +19,21 @@ interface CartContextType {
   cartCount: number;
   walletBalance: number;
   depositFunds: (amount: number) => void;
-  payWithWallet: (amount: number) => void;
+  payWithWallet: (amount: number, cartItems: CartItem[]) => void;
+  orders: Order[];
+  updateOrderStatus: (orderId: string, status: Order['status']) => void;
+  getOrdersForCurrentUser: () => Order[];
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+// Mock current user
+const MOCK_USER_ID = "alex.doe@example.com";
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [walletBalance, setWalletBalance] = useState<number>(250.75); // Initial balance for demo
+  const [walletBalance, setWalletBalance] = useState<number>(250.75);
+  const [orders, setOrders] = useState<Order[]>(initialOrders);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -37,6 +45,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const storedWallet = localStorage.getItem('walletBalance');
       if (storedWallet) {
         setWalletBalance(JSON.parse(storedWallet));
+      }
+       const storedOrders = localStorage.getItem('orders');
+      if (storedOrders) {
+        setOrders(JSON.parse(storedOrders));
+      } else {
+        setOrders(initialOrders);
       }
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
@@ -50,6 +64,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem('walletBalance', JSON.stringify(walletBalance));
   }, [walletBalance]);
+
+   useEffect(() => {
+    localStorage.setItem('orders', JSON.stringify(orders));
+  }, [orders]);
 
   const addToCart = (product: Product, quantity: number = 1) => {
     setCartItems(prevItems => {
@@ -116,14 +134,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setWalletBalance(prevBalance => prevBalance + amount);
   };
 
-  const payWithWallet = (amount: number) => {
+  const payWithWallet = (amount: number, cartItems: CartItem[]) => {
     setWalletBalance(prevBalance => prevBalance - amount);
+    
+    // Create new order
+    const newOrder: Order = {
+      order: `ORD-${Date.now().toString().slice(-6)}`,
+      customer: "Alex Doe",
+      email: MOCK_USER_ID,
+      date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      status: "Pending",
+      total: amount,
+      items: cartItems.length,
+    };
+    setOrders(prevOrders => [newOrder, ...prevOrders]);
   };
+
+  const updateOrderStatus = (orderId: string, status: Order['status']) => {
+    setOrders(prevOrders => 
+        prevOrders.map(o => o.order === orderId ? {...o, status} : o)
+    );
+  };
+
+  const getOrdersForCurrentUser = () => {
+    return orders.filter(o => o.email === MOCK_USER_ID);
+  }
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser }}>
       {children}
     </CartContext.Provider>
   );

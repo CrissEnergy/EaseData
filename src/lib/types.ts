@@ -24,10 +24,11 @@ export type CartItem = {
 };
 
 export type Order = {
-  id: string;
-  userId: string;
-  items: CartItem[];
+  order: string;
+  customer: string;
+  email: string;
+  date: string;
+  status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
   total: number;
-  status: 'Pending' | 'Paid' | 'Shipped' | 'Delivered' | 'Cancelled';
-  createdAt: Date;
+  items?: number;
 };

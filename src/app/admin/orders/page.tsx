@@ -1,3 +1,5 @@
+'use client';
+
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -24,52 +26,21 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { MoreHorizontal, File } from "lucide-react"
-
-const mockAdminOrders = [
-  {
-    order: "ORD-2024-78921",
-    customer: "Alex Doe",
-    email: "alex.doe@example.com",
-    date: "July 15, 2024",
-    status: "Shipped",
-    total: 165.00,
-  },
-  {
-    order: "ORD-2024-78920",
-    customer: "Jane Smith",
-    email: "jane.smith@example.com",
-    date: "July 15, 2024",
-    status: "Pending",
-    total: 89.99,
-  },
-  {
-    order: "ORD-2024-78919",
-    customer: "John Appleseed",
-    email: "john.appleseed@example.com",
-    date: "July 14, 2024",
-    status: "Delivered",
-    total: 350.00,
-  },
-  {
-    order: "ORD-2024-78918",
-    customer: "Sarah Lee",
-    email: "sarah.lee@example.com",
-    date: "July 14, 2024",
-    status: "Delivered",
-    total: 45.50,
-  },
-  {
-    order: "ORD-2024-78917",
-    customer: "Mike Chan",
-    email: "mike.chan@example.com",
-    date: "July 13, 2024",
-    status: "Cancelled",
-    total: 120.00,
-  },
-];
-
+import { useCart } from "@/context/cart-context";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminOrdersPage() {
+  const { orders, updateOrderStatus } = useCart();
+  const { toast } = useToast();
+
+  const handleStatusChange = (orderId: string, status: "Shipped" | "Cancelled") => {
+    updateOrderStatus(orderId, status);
+    toast({
+      title: "Order Updated",
+      description: `Order ${orderId} has been marked as ${status}.`
+    });
+  }
+
   return (
      <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -103,7 +74,7 @@ export default function AdminOrdersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockAdminOrders.map(order => (
+            {orders.map(order => (
             <TableRow key={order.order}>
               <TableCell className="font-medium">{order.order}</TableCell>
               <TableCell>
@@ -113,6 +84,7 @@ export default function AdminOrdersPage() {
               <TableCell className="hidden sm:table-cell">
                 <Badge className="text-xs" variant={
                     order.status === 'Delivered' ? 'secondary' :
+                    order.status === 'Shipped' ? 'default' :
                     order.status === 'Cancelled' ? 'destructive' :
                     'outline'
                 }>
@@ -138,9 +110,11 @@ export default function AdminOrdersPage() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem>View Details</DropdownMenuItem>
-                      <DropdownMenuItem>Mark as Shipped</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleStatusChange(order.order, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered' || order.status === 'Cancelled'}>
+                        Mark as Shipped
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-destructive">
+                      <DropdownMenuItem className="text-destructive" onClick={() => handleStatusChange(order.order, 'Cancelled')} disabled={order.status === 'Cancelled' || order.status === 'Delivered'}>
                         Cancel Order
                       </DropdownMenuItem>
                     </DropdownMenuContent>

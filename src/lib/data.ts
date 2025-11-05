@@ -1,4 +1,4 @@
-import type { Product, DataBundle } from './types';
+import type { Product, DataBundle, Order } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getImage = (id: string) => {
@@ -79,4 +79,51 @@ export const mockDataBundles: DataBundle[] = [
     { id: 't2', provider: 'Telecel', packageName: 'Monthly 10GB', price: 50.00, data: '10GB', validity: '30 days' },
     { id: 'a1', provider: 'AirtelTigo', packageName: 'Midnight 2GB', price: 3.00, data: '2GB', validity: '6 hours' },
     { id: 'a2', provider: 'AirtelTigo', packageName: 'Weekly 7GB', price: 25.00, data: '7GB', validity: '7 days' },
+];
+
+export const mockAdminOrders: Order[] = [
+  {
+    order: "ORD-2024-78921",
+    customer: "Alex Doe",
+    email: "alex.doe@example.com",
+    date: "July 15, 2024",
+    status: "Shipped",
+    total: 165.00,
+    items: 2,
+  },
+  {
+    order: "ORD-2024-78920",
+    customer: "Jane Smith",
+    email: "jane.smith@example.com",
+    date: "July 15, 2024",
+    status: "Pending",
+    total: 89.99,
+  },
+  {
+    order: "ORD-2024-78919",
+    customer: "John Appleseed",
+    email: "john.appleseed@example.com",
+    date: "July 14, 2024",
+    status: "Delivered",
+    total: 350.00,
+    items: 3,
+  },
+  {
+    order: "ORD-2024-78918",
+    customer: "Sarah Lee",
+    email: "sarah.lee@example.com",
+    date: "July 14, 2024",
+    status: "Delivered",
+    total: 45.50,
+    items: 1,
+  },
+  {
+    order: "ORD-2024-78917",
+    customer: "Mike Chan",
+    email: "mike.chan@example.com",
+    date: "July 13, 2024",
+    status: "Cancelled",
+    total: 120.00,
+    items: 1,
+  },
 ];
