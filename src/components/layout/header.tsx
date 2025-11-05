@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, User } from 'lucide-react';
+import { ShoppingCart, User, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
 import { usePathname } from 'next/navigation';
@@ -24,7 +24,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { cartCount } = useCart();
+  const { cartCount, walletBalance } = useCart();
   const isLoggedIn = true; // Mock data
 
   return (
@@ -48,6 +48,12 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
+           {isLoggedIn && (
+              <div className="hidden sm:flex items-center gap-2 glass-card px-3 py-1.5 text-sm font-semibold text-primary">
+                <Wallet className="h-5 w-5" />
+                <span>GH₵{walletBalance.toFixed(2)}</span>
+              </div>
+            )}
            <Button variant="ghost" size="icon" asChild>
             <Link href="/cart" className="relative">
               <ShoppingCart className="h-5 w-5" />
