@@ -21,6 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
+import { BackButton } from '@/components/back-button';
 
 const initialTransactions = [
   { id: 'txn1', type: 'Purchase' as const, description: 'Order ORD-2024-78921', amount: -165.00, date: '2024-07-15' },
@@ -67,6 +68,7 @@ export default function WalletPage() {
 
   return (
     <div className="container mx-auto max-w-4xl py-12 px-4">
+      <BackButton />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Left Column - Balance & Deposit */}
         <div className="md:col-span-1 space-y-8 animate-in fade-in slide-in-from-left-10 duration-500">

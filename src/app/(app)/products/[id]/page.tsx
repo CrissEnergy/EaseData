@@ -11,13 +11,15 @@ import { ProductCard } from '@/components/product-card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/context/cart-context';
+import { BackButton } from '@/components/back-button';
 
 export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const params = useParams();
   const { addToCart } = useCart();
   
-  const product = mockProducts.find((p) => p.id === params.id);
+  const productId = typeof params.id === 'string' ? params.id : '';
+  const product = mockProducts.find((p) => p.id === productId);
 
   if (!product) {
     notFound();
@@ -39,6 +41,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="container mx-auto max-w-6xl py-12 px-4">
+      <BackButton />
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12 animate-in fade-in slide-in-from-bottom-10 duration-500">
         {/* Product Image */}
         <div className="glass-card p-4 rounded-xl overflow-hidden">

@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Package, FileText } from "lucide-react";
 import Link from 'next/link';
+import { BackButton } from '@/components/back-button';
 
 const mockOrders = [
   {
@@ -40,6 +41,7 @@ const statusColors: { [key: string]: string } = {
 export default function OrderHistoryPage() {
   return (
     <div className="container mx-auto max-w-4xl py-12 px-4">
+      <BackButton />
       <div className="text-center mb-12 animate-in fade-in slide-in-from-top-10 duration-500">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tighter">Order History</h1>
         <p className="mt-3 text-lg text-foreground/60">
