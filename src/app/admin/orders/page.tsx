@@ -84,6 +84,7 @@ export default function AdminOrdersPage() {
 
   const csvData = orders.map(o => ({
     ...o,
+    total: o.total.toFixed(2),
     type: o.type ?? 'Product',
   }));
 
@@ -107,12 +108,12 @@ export default function AdminOrdersPage() {
             <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => handleExportNotice('PDF')}>Export as PDF</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => handleExportNotice('Word')}>Export as Word</DropdownMenuItem>
-                 <DropdownMenuItem>
+                 <DropdownMenuItem asChild>
                     <CSVLink 
                         data={csvData}
                         headers={csvHeaders}
                         filename={"orders-export.csv"}
-                        className="w-full h-full text-left"
+                        className="relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         >
                         Export as Excel (CSV)
                     </CSVLink>
