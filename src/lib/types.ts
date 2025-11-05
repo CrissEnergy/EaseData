@@ -32,6 +32,7 @@ export type Order = {
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
   total: number;
   items?: number;
+  type?: 'Product' | 'Bundle';
 };
 
 export type Transaction = {

@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { MoreHorizontal, File } from "lucide-react"
+import { MoreHorizontal, File, Package, Wifi } from "lucide-react"
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/hooks/use-toast";
 
@@ -61,6 +61,7 @@ export default function AdminOrdersPage() {
             <TableRow>
               <TableHead>Order</TableHead>
               <TableHead>Customer</TableHead>
+              <TableHead className="hidden sm:table-cell">Type</TableHead>
               <TableHead className="hidden sm:table-cell">
                 Status
               </TableHead>
@@ -80,6 +81,12 @@ export default function AdminOrdersPage() {
               <TableCell>
                  <div className="font-medium">{order.customer}</div>
                  <div className="hidden text-sm text-muted-foreground md:inline">{order.email}</div>
+              </TableCell>
+              <TableCell className="hidden sm:table-cell">
+                <Badge variant="outline" className="gap-1">
+                  {order.type === 'Bundle' ? <Wifi className="h-3 w-3"/> : <Package className="h-3 w-3"/>}
+                  {order.type ?? 'Product'}
+                </Badge>
               </TableCell>
               <TableCell className="hidden sm:table-cell">
                 <Badge className="text-xs" variant={
@@ -110,13 +117,17 @@ export default function AdminOrdersPage() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem>View Details</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleStatusChange(order.order, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered' || order.status === 'Cancelled'}>
-                        Mark as Shipped
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-destructive" onClick={() => handleStatusChange(order.order, 'Cancelled')} disabled={order.status === 'Cancelled' || order.status === 'Delivered'}>
-                        Cancel Order
-                      </DropdownMenuItem>
+                       {order.type === 'Product' && (
+                        <>
+                          <DropdownMenuItem onClick={() => handleStatusChange(order.order, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered' || order.status === 'Cancelled'}>
+                            Mark as Shipped
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-destructive" onClick={() => handleStatusChange(order.order, 'Cancelled')} disabled={order.status === 'Cancelled' || order.status === 'Delivered'}>
+                            Cancel Order
+                          </DropdownMenuItem>
+                        </>
+                       )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

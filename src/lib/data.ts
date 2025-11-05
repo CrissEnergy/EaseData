@@ -129,6 +129,7 @@ export const mockAdminOrders: Order[] = [
     status: "Shipped",
     total: 165.00,
     items: 2,
+    type: 'Product',
   },
   {
     order: "ORD-2024-78920",
@@ -137,6 +138,8 @@ export const mockAdminOrders: Order[] = [
     date: "July 15, 2024",
     status: "Pending",
     total: 89.99,
+    items: 1,
+    type: 'Product',
   },
   {
     order: "ORD-2024-78919",
@@ -146,6 +149,7 @@ export const mockAdminOrders: Order[] = [
     status: "Delivered",
     total: 350.00,
     items: 3,
+    type: 'Product',
   },
   {
     order: "ORD-2024-78918",
@@ -155,6 +159,7 @@ export const mockAdminOrders: Order[] = [
     status: "Delivered",
     total: 45.50,
     items: 1,
+    type: 'Product',
   },
   {
     order: "ORD-2024-78917",
@@ -164,5 +169,6 @@ export const mockAdminOrders: Order[] = [
     status: "Cancelled",
     total: 120.00,
     items: 1,
+    type: 'Product',
   },
 ];

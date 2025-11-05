@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -198,7 +197,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
       status: "Pending",
       total: amount,
-      items: cartItems.length,
+      items: cartItems.reduce((sum, item) => sum + item.quantity, 0),
+      type: 'Product',
     };
     setOrders(prevOrders => [newOrder, ...prevOrders]);
 
@@ -223,8 +223,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     
     setWalletBalance(prevBalance => prevBalance - bundle.price);
 
+    const newOrder: Order = {
+      order: `ORD-BUNDLE-${Date.now().toString().slice(-6)}`,
+      customer: "Alex Doe",
+      email: MOCK_USER_ID,
+      date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      status: "Delivered", // Instant delivery for bundles
+      total: bundle.price,
+      items: 1,
+      type: 'Bundle',
+    };
+    setOrders(prevOrders => [newOrder, ...prevOrders]);
+
     addTransaction({
-      id: `txn-bundle-${Date.now()}`,
+      id: `txn-bundle-${newOrder.order}`,
       type: 'Data Bundle Purchase',
       description: `${bundle.provider} - ${bundle.packageName}`,
       amount: -bundle.price,
