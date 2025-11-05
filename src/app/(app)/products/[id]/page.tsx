@@ -6,14 +6,17 @@ import { notFound, useParams } from 'next/navigation';
 import { mockProducts } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Star, ShoppingCart, Minus, Plus, Tag } from 'lucide-react';
+import { Star, ShoppingCart, Minus, Plus } from 'lucide-react';
 import { ProductCard } from '@/components/product-card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { useCart } from '@/context/cart-context';
 
 export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const params = useParams();
+  const { addToCart } = useCart();
+  
   const product = mockProducts.find((p) => p.id === params.id);
 
   if (!product) {
@@ -25,6 +28,12 @@ export default function ProductDetailPage() {
   const updateQuantity = (newQuantity: number) => {
     if (newQuantity >= 1 && newQuantity <= product.stock) {
       setQuantity(newQuantity);
+    }
+  };
+
+  const handleAddToCart = () => {
+    if (product) {
+      addToCart(product, quantity);
     }
   };
 
@@ -75,7 +84,7 @@ export default function ProductDetailPage() {
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            <Button size="lg" className="w-full sm:w-auto flex-1">
+            <Button size="lg" className="w-full sm:w-auto flex-1" onClick={handleAddToCart}>
               <ShoppingCart className="mr-2 h-5 w-5" />
               Add to Cart
             </Button>

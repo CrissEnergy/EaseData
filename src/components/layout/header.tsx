@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useCart } from '@/context/cart-context';
 
 const navLinks = [
   { href: '/products', label: 'Products' },
@@ -23,7 +24,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const cartItemCount = 0; // Mock data
+  const { cartCount } = useCart();
   const isLoggedIn = true; // Mock data
 
   return (
@@ -47,16 +48,14 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/cart">
-              <div className="relative">
-                <ShoppingCart className="h-5 w-5" />
-                {cartItemCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0 text-xs rounded-full">
-                    {cartItemCount}
-                  </Badge>
-                )}
-              </div>
+           <Button variant="ghost" size="icon" asChild>
+            <Link href="/cart" className="relative">
+              <ShoppingCart className="h-5 w-5" />
+              {cartCount > 0 && (
+                <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0 text-xs rounded-full">
+                  {cartCount}
+                </Badge>
+              )}
               <span className="sr-only">Shopping Cart</span>
             </Link>
           </Button>

@@ -6,35 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { mockProducts } from '@/lib/data';
 import { CreditCard, Minus, Plus, Trash2 } from 'lucide-react';
-import type { Product } from '@/lib/types';
-import { useState } from 'react';
-
-type CartItem = {
-  product: Product;
-  quantity: number;
-};
-
-// Mock data, in a real app this would come from a state management solution or user session
-const initialCartItems: CartItem[] = [];
+import { useCart } from '@/context/cart-context';
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState(initialCartItems);
-
-  const updateQuantity = (productId: string, newQuantity: number) => {
-    if (newQuantity < 1) return;
-    setCartItems(cartItems.map(item => 
-      item.product.id === productId ? { ...item, quantity: newQuantity } : item
-    ));
-  };
-
-  const removeItem = (productId: string) => {
-    setCartItems(cartItems.filter(item => item.product.id !== productId));
-  };
+  const { cartItems, updateQuantity, removeFromCart } = useCart();
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const shipping = 10.00;
+  const shipping = subtotal > 0 ? 10.00 : 0;
   const taxes = subtotal * 0.08;
   const total = subtotal + shipping + taxes;
 
@@ -75,7 +54,7 @@ export default function CartPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-lg">GH₵{(item.product.price * item.quantity).toFixed(2)}</p>
-                  <Button variant="ghost" size="icon" className="mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.product.id)}>
+                  <Button variant="ghost" size="icon" className="mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeFromCart(item.product.id)}>
                     <Trash2 className="h-5 w-5" />
                   </Button>
                 </div>
