@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { mockProducts } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -11,8 +11,9 @@ import { ProductCard } from '@/components/product-card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
+export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
+  const params = useParams();
   const product = mockProducts.find((p) => p.id === params.id);
 
   if (!product) {
