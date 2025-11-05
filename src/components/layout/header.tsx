@@ -49,10 +49,10 @@ export function Header() {
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
            {isLoggedIn && (
-              <div className="hidden sm:flex items-center gap-2 glass-card px-3 py-1.5 text-sm font-semibold text-primary">
+              <Link href="/account/wallet" className="hidden sm:flex items-center gap-2 glass-card px-3 py-1.5 text-sm font-semibold text-primary hover:bg-muted/50 transition-colors">
                 <Wallet className="h-5 w-5" />
                 <span>GH₵{walletBalance.toFixed(2)}</span>
-              </div>
+              </Link>
             )}
            <Button variant="ghost" size="icon" asChild>
             <Link href="/cart" className="relative">
@@ -78,6 +78,7 @@ export function Header() {
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild><Link href="/account">Profile</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="/account/wallet">Wallet</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/account/orders">Orders</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/admin">Admin</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />

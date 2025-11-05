@@ -1,46 +1,23 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DollarSign, Gift, Edit } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { DollarSign, Gift, Edit, ChevronRight } from "lucide-react";
 import { useCart } from '@/context/cart-context';
-import { useToast } from '@/hooks/use-toast';
 
 export default function AccountPage() {
-  const { walletBalance, depositFunds } = useCart();
-  const { toast } = useToast();
-  const [depositAmount, setDepositAmount] = useState(50);
+  const { walletBalance } = useCart();
   
   const user = {
     name: "Alex Doe",
     email: "alex.doe@example.com",
     initials: "AD",
     avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-  };
-
-  const handleDeposit = () => {
-    if(depositAmount > 0) {
-      depositFunds(depositAmount);
-      toast({
-        title: "Deposit Successful",
-        description: `GH₵${depositAmount.toFixed(2)} has been added to your wallet.`,
-      })
-    }
   };
 
   return (
@@ -57,7 +34,7 @@ export default function AccountPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Left Column - Wallet */}
+        {/* Left Column - Wallet & Coupons */}
         <div className="md:col-span-1 space-y-8 animate-in fade-in slide-in-from-left-10 duration-500">
           <Card className="glass-card">
             <CardHeader>
@@ -69,36 +46,11 @@ export default function AccountPage() {
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold tracking-tighter">GH₵{walletBalance.toFixed(2)}</p>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button className="w-full mt-4">Deposit Funds</Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Deposit Funds</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Enter the amount you wish to deposit into your wallet.
-                        This will simulate a Paystack transaction.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <div className="py-4">
-                      <Label htmlFor="amount" className="text-right">
-                        Amount (GH₵)
-                      </Label>
-                      <Input
-                        id="amount"
-                        type="number"
-                        value={depositAmount}
-                        onChange={(e) => setDepositAmount(Number(e.target.value))}
-                        className="w-full mt-2"
-                      />
-                    </div>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDeposit}>Proceed</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <Button asChild className="w-full mt-4">
+                  <Link href="/account/wallet">
+                    Manage Wallet <ChevronRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
             </CardContent>
           </Card>
           <Card className="glass-card">
