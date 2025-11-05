@@ -47,8 +47,8 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
-          <Button variant="ghost" size="icon" asChild className="relative">
-            <Link href="/cart">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/cart" className="relative">
               <ShoppingCart className="h-5 w-5" />
               {cartItemCount > 0 && (
                 <Badge variant="destructive" className="absolute top-0 right-0 h-4 w-4 justify-center p-0 text-xs rounded-full">
