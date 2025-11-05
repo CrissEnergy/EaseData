@@ -14,13 +14,18 @@ interface CartContextType {
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, newQuantity: number) => void;
+  clearCart: () => void;
   cartCount: number;
+  walletBalance: number;
+  depositFunds: (amount: number) => void;
+  payWithWallet: (amount: number) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [walletBalance, setWalletBalance] = useState<number>(250.75); // Initial balance for demo
   const { toast } = useToast();
 
   useEffect(() => {
@@ -29,14 +34,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (storedCart) {
         setCartItems(JSON.parse(storedCart));
       }
+      const storedWallet = localStorage.getItem('walletBalance');
+      if (storedWallet) {
+        setWalletBalance(JSON.parse(storedWallet));
+      }
     } catch (error) {
-      console.error("Failed to parse cart from localStorage", error);
+      console.error("Failed to parse from localStorage", error);
     }
   }, []);
 
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cartItems));
   }, [cartItems]);
+
+  useEffect(() => {
+    localStorage.setItem('walletBalance', JSON.stringify(walletBalance));
+  }, [walletBalance]);
 
   const addToCart = (product: Product, quantity: number = 1) => {
     setCartItems(prevItems => {
@@ -94,11 +107,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
         );
     });
   };
+  
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
+  const depositFunds = (amount: number) => {
+    setWalletBalance(prevBalance => prevBalance + amount);
+  };
+
+  const payWithWallet = (amount: number) => {
+    setWalletBalance(prevBalance => prevBalance - amount);
+  };
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, cartCount }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet }}>
       {children}
     </CartContext.Provider>
   );

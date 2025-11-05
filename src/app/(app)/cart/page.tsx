@@ -6,16 +6,36 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { CreditCard, Minus, Plus, Trash2 } from 'lucide-react';
+import { CreditCard, Minus, Plus, Trash2, Wallet } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CartPage() {
-  const { cartItems, updateQuantity, removeFromCart } = useCart();
+  const { cartItems, updateQuantity, removeFromCart, walletBalance, payWithWallet, clearCart } = useCart();
+  const { toast } = useToast();
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shipping = subtotal > 0 ? 10.00 : 0;
   const taxes = subtotal * 0.08;
   const total = subtotal + shipping + taxes;
+
+  const handlePayment = () => {
+    if (total > walletBalance) {
+      toast({
+        variant: "destructive",
+        title: "Insufficient Funds",
+        description: "Please deposit more funds to your wallet to complete this purchase.",
+      });
+    } else {
+      payWithWallet(total);
+      clearCart();
+      toast({
+        title: "Payment Successful!",
+        description: `GH₵${total.toFixed(2)} has been deducted from your wallet. Your order is confirmed.`,
+      });
+    }
+  };
+
 
   return (
     <div className="container mx-auto max-w-6xl py-12 px-4">
@@ -86,11 +106,16 @@ export default function CartPage() {
                   <span>Total</span>
                   <span>GH₵{total.toFixed(2)}</span>
                 </div>
+                <Separator />
+                 <div className="flex justify-between text-lg font-semibold text-primary">
+                  <span>Wallet Balance</span>
+                  <span>GH₵{walletBalance.toFixed(2)}</span>
+                </div>
               </CardContent>
               <CardFooter>
-                <Button className="w-full" size="lg">
-                  <CreditCard className="mr-2 h-5 w-5" />
-                  Proceed to Checkout
+                <Button className="w-full" size="lg" onClick={handlePayment} disabled={total === 0}>
+                  <Wallet className="mr-2 h-5 w-5" />
+                  Pay with Wallet
                 </Button>
               </CardFooter>
             </Card>
