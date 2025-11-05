@@ -4,7 +4,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Product, Order, Transaction, DataBundle, Review, Coupon } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { mockAdminOrders as initialOrders, mockProducts as initialProducts } from '@/lib/data';
+import { mockAdminOrders as initialOrders, mockProducts as initialProducts, mockDataBundles as initialDataBundles } from '@/lib/data';
 
 // Mock current user
 const MOCK_USER_ID = "akwasi.owusu@example.com";
@@ -43,18 +43,22 @@ interface CartContextType {
   deleteOrder: (orderId: string) => void;
   getOrdersForCurrentUser: () => Order[];
   products: Product[];
-  addProduct: (product: Product) => void;
+  addProduct: (product: Omit<Product, 'id' | 'featured' | 'reviews'>) => void;
   updateProduct: (productId: string, updatedProduct: Product) => void;
   deleteProduct: (productId: string) => void;
   toggleFeatured: (productId: string) => void;
   addReview: (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => void;
   transactions: Transaction[];
-  addTransaction: (transaction: Transaction) => void;
+  addTransaction: (transaction: Omit<Transaction, 'id' | 'date'>) => void;
   deleteTransaction: (transactionId: string) => void;
   purchaseDataBundle: (bundle: DataBundle) => void;
   coupons: Coupon[];
   addCoupon: (coupon: Omit<Coupon, 'id'>) => void;
   deleteCoupon: (couponId: string) => void;
+  dataBundles: DataBundle[];
+  addBundle: (bundle: Omit<DataBundle, 'id'>) => void;
+  updateBundle: (bundleId: string, updatedBundle: DataBundle) => void;
+  deleteBundle: (bundleId: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -67,6 +71,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
+  const [dataBundles, setDataBundles] = useState<DataBundle[]>(initialDataBundles);
 
 
   const { toast } = useToast();
@@ -91,6 +96,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const storedCoupons = localStorage.getItem('coupons');
       if (storedCoupons) setCoupons(JSON.parse(storedCoupons));
 
+      const storedBundles = localStorage.getItem('dataBundles');
+      if (storedBundles) setDataBundles(JSON.parse(storedBundles));
+
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
     }
@@ -102,6 +110,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('products', JSON.stringify(products)); }, [products]);
   useEffect(() => { localStorage.setItem('transactions', JSON.stringify(transactions)); }, [transactions]);
   useEffect(() => { localStorage.setItem('coupons', JSON.stringify(coupons)); }, [coupons]);
+  useEffect(() => { localStorage.setItem('dataBundles', JSON.stringify(dataBundles)); }, [dataBundles]);
+
+
+  const addBundle = (bundle: Omit<DataBundle, 'id'>) => {
+    const newBundle = { ...bundle, id: `bundle-${Date.now()}` };
+    setDataBundles(prev => [newBundle, ...prev]);
+  };
+
+  const updateBundle = (bundleId: string, updatedBundle: DataBundle) => {
+    setDataBundles(prev => prev.map(b => b.id === bundleId ? updatedBundle : b));
+  };
+  
+  const deleteBundle = (bundleId: string) => {
+    setDataBundles(prev => prev.filter(b => b.id !== bundleId));
+    toast({
+        title: 'Bundle Deleted',
+        description: 'The data bundle has been deleted.',
+        variant: 'destructive'
+    })
+  };
 
 
   const addCoupon = (coupon: Omit<Coupon, 'id'>) => {
@@ -114,8 +142,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const addProduct = (product: Product) => {
-    setProducts(prevProducts => [product, ...prevProducts]);
+  const addProduct = (product: Omit<Product, 'id'|'featured'|'reviews'>) => {
+    const newProduct: Product = { 
+        ...product,
+        id: `prod-${Date.now()}`,
+        featured: false,
+        reviews: [],
+     };
+    setProducts(prevProducts => [newProduct, ...prevProducts]);
   };
 
   const updateProduct = (productId: string, updatedProduct: Product) => {
@@ -218,8 +252,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems([]);
   };
 
-  const addTransaction = (transaction: Transaction) => {
-    setTransactions(prev => [transaction, ...prev]);
+  const addTransaction = (transaction: Omit<Transaction, 'id' | 'date'>) => {
+    const newTransaction = {
+      ...transaction,
+      id: `txn-${Date.now()}`,
+      date: new Date().toISOString().split('T')[0]
+    };
+    setTransactions(prev => [newTransaction, ...prev]);
   };
 
   const deleteTransaction = (transactionId: string) => {
@@ -229,11 +268,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const depositFunds = (amount: number) => {
     setWalletBalance(prevBalance => prevBalance + amount);
     addTransaction({
-      id: `txn${Date.now()}`,
       type: 'Deposit',
       description: 'Paystack Deposit',
       amount: amount,
-      date: new Date().toISOString().split('T')[0],
     });
   };
 
@@ -254,11 +291,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setOrders(prevOrders => [newOrder, ...prevOrders]);
 
     addTransaction({
-        id: `txn-${newOrder.order}`,
         type: 'Purchase',
         description: `Order ${newOrder.order}`,
         amount: -amount,
-        date: new Date().toISOString().split('T')[0],
     });
   };
 
@@ -287,11 +322,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setOrders(prevOrders => [newOrder, ...prevOrders]);
 
     addTransaction({
-      id: `txn-bundle-${newOrder.order}`,
       type: 'Data Bundle Purchase',
       description: `${bundle.provider} - ${bundle.packageName}`,
       amount: -bundle.price,
-      date: new Date().toISOString().split('T')[0],
     });
 
     toast({
@@ -317,7 +350,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle }}>
       {children}
     </CartContext.Provider>
   );
