@@ -1,0 +1,68 @@
+import { mockDataBundles } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Wifi } from "lucide-react";
+
+const ProviderIcon = ({ provider }: { provider: string }) => {
+  // In a real app, you'd use actual logos.
+  const colors: { [key: string]: string } = {
+    MTN: "bg-yellow-400 text-black",
+    Telecel: "bg-red-600 text-white",
+    AirtelTigo: "bg-blue-600 text-white",
+  };
+  return (
+    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs ${colors[provider]}`}>
+      {provider.slice(0,3).toUpperCase()}
+    </div>
+  );
+};
+
+export default function BundlesPage() {
+  const providers = ["MTN", "Telecel", "AirtelTigo"];
+
+  return (
+    <div className="container mx-auto max-w-4xl py-12 px-4">
+      <div className="text-center mb-12 animate-in fade-in slide-in-from-top-10 duration-500">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tighter">Mobile Data Bundles</h1>
+        <p className="mt-3 text-lg text-foreground/60 max-w-2xl mx-auto">
+          Stay connected. Top up your data instantly on any network.
+        </p>
+      </div>
+      
+      <Tabs defaultValue="MTN" className="w-full animate-in fade-in slide-in-from-top-12 duration-500">
+        <TabsList className="grid w-full grid-cols-3 bg-card/60 p-1 h-auto mb-8">
+          {providers.map(p => (
+            <TabsTrigger key={p} value={p} className="py-2 data-[state=active]:bg-background/80">{p}</TabsTrigger>
+          ))}
+        </TabsList>
+        {providers.map(provider => (
+          <TabsContent key={provider} value={provider}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {mockDataBundles.filter(b => b.provider === provider).map((bundle, i) => (
+                <Card key={bundle.id} className="glass-card flex flex-col animate-in fade-in zoom-in-95" style={{ animationDelay: `${i * 50}ms`}}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                       <CardTitle>{bundle.packageName}</CardTitle>
+                       <ProviderIcon provider={bundle.provider} />
+                    </div>
+                    <CardDescription>{bundle.data} valid for {bundle.validity}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex-1 flex flex-col justify-end">
+                    <p className="text-3xl font-bold text-primary">${bundle.price.toFixed(2)}</p>
+                  </CardContent>
+                  <div className="p-4 pt-0">
+                     <Button className="w-full">
+                        <Wifi className="mr-2 h-4 w-4" />
+                        Purchase
+                      </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  );
+}

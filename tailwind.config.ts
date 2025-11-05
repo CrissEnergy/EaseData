@@ -10,11 +10,13 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['Poppins', 'sans-serif'],
+        headline: ['Poppins', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
+        'warm-coral': '#FF7F50',
+        'royal-indigo': '#4B0082',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
