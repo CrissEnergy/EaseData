@@ -16,7 +16,7 @@ import {
   Ticket,
   Wifi,
 } from 'lucide-react';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from '@/components/ui/sheet';
 import { Logo } from '@/components/logo';
 
 const navLinks = [
@@ -86,10 +86,11 @@ export default function AdminLayout({
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col">
-               <div className="flex h-16 items-center border-b px-6">
+            <SheetContent side="left" className="flex flex-col p-0">
+               <SheetHeader className="border-b px-6 flex h-16 items-center">
                  <Logo />
-               </div>
+                 <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+               </SheetHeader>
               <AdminSidebarNav />
             </SheetContent>
           </Sheet>
