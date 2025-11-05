@@ -51,11 +51,6 @@ export default function AdminCouponsPage() {
   const [newCouponValue, setNewCouponValue] = useState('');
   const [newCouponType, setNewCouponType] = useState<'fixed' | 'percentage'>('fixed');
 
-  const generateRandomCode = () => {
-    const randomCode = Math.random().toString(36).substring(2, 10).toUpperCase();
-    setNewCouponCode(randomCode);
-  }
-
   const handleAddCoupon = () => {
     if (!newCouponCode || !newCouponValue) {
         toast({
@@ -106,10 +101,7 @@ export default function AdminCouponsPage() {
             <CardContent className="grid gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="coupon-code">Coupon Code</Label>
-                    <div className="flex gap-2">
-                        <Input id="coupon-code" value={newCouponCode} onChange={(e) => setNewCouponCode(e.target.value)} placeholder="e.g. SUMMER20" />
-                        <Button variant="outline" onClick={generateRandomCode}>Generate</Button>
-                    </div>
+                    <Input id="coupon-code" value={newCouponCode} onChange={(e) => setNewCouponCode(e.target.value)} placeholder="e.g. SUMMER20" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
