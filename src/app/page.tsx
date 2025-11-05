@@ -10,9 +10,8 @@ import { Footer } from '@/components/layout/footer';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
-import { CartProvider } from '@/context/cart-context';
 
-function HomePageContent() {
+export default function HomePage() {
   const firestore = useFirestore();
   const featuredQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -115,13 +114,4 @@ function HomePageContent() {
       <Footer />
     </div>
   );
-}
-
-
-export default function Home() {
-  return (
-    <CartProvider>
-      <HomePageContent />
-    </CartProvider>
-  )
 }

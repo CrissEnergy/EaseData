@@ -153,7 +153,7 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
                 {product.reviews && product.reviews.length > 0 ? (
-                    product.reviews.map(review => (
+                    product.reviews.map((review: Review) => (
                         <Card key={review.id} className="glass-card">
                             <CardContent className="p-6">
                                 <div className="flex items-start gap-4">

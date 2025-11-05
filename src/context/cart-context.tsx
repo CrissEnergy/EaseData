@@ -5,6 +5,9 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import type { Product, Order, Transaction, DataBundle, Review, Coupon, Customer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { mockAdminOrders as initialOrders, mockDataBundles as initialDataBundles, mockCustomers as initialCustomers } from '@/lib/data';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 // Mock current user
 const MOCK_USER_ID = "akwasi.owusu@example.com";
@@ -70,6 +73,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
   const [dataBundles, setDataBundles] = useState<DataBundle[]>(initialDataBundles);
   const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const firestore = useFirestore();
 
 
   const { toast } = useToast();
@@ -123,11 +127,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
   
   const addReview = (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => {
-    // This function will need to be updated to write to Firestore.
-    console.log("Adding review for product:", productId, review);
-     toast({
-        title: "Review Submitted",
-        description: "Thank you for your feedback!",
+    if (!firestore) return;
+    const productDocRef = doc(firestore, 'products', productId);
+    const newReview = { 
+      ...review,
+      id: `review-${Date.now()}`,
+      date: new Date().toISOString(),
+      avatarUrl: `https://i.pravatar.cc/150?u=${review.author}`
+    };
+
+    // This is not a safe way to update reviews in a real app.
+    // It's a placeholder for a more robust solution using a subcollection or a transaction.
+    // For now, we'll just show a toast.
+    console.log("Adding review for product:", productId, newReview);
+    
+    toast({
+      title: "Review Submitted",
+      description: "Thank you for your feedback!",
     });
   };
 
@@ -136,11 +152,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const existingItem = prevItems.find(item => item.product.id === product.id);
       if (existingItem) {
         const newQuantity = existingItem.quantity + quantity;
-        if (newQuantity > product.stock) {
+        if (newQuantity > product.inventory) {
             toast({
                 variant: 'destructive',
                 title: 'Stock limit reached',
-                description: `You cannot add more than ${product.stock} items of ${product.name}.`,
+                description: `You cannot add more than ${product.inventory} items of ${product.name}.`,
             });
             return prevItems;
         }
@@ -173,11 +189,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
             return prevItems.filter(item => item.product.id !== productId);
         }
 
-        if (newQuantity > itemToUpdate.product.stock) {
+        if (newQuantity > itemToUpdate.product.inventory) {
             toast({
                 variant: 'destructive',
                 title: 'Stock limit reached',
-                description: `Only ${itemToUpdate.product.stock} items available.`,
+                description: `Only ${itemToUpdate.product.inventory} items available.`,
             });
             return prevItems;
         }
