@@ -43,7 +43,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 border-t border-border/40 pt-8 text-center text-sm text-foreground/50">
-          <p>&copy; {new Date().getFullYear()} EaseData. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} EasePlug. All rights reserved.</p>
         </div>
       </div>
     </footer>

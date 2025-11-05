@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
             <TabsContent value="overview">
               <h2>1. Introduction</h2>
               <p>
-                Welcome to <strong>EaseData</strong>. We are committed to protecting your privacy and ensuring that your personal information is handled in a safe and responsible manner. This Privacy Policy outlines how we collect, use, and protect your information when you use our services.
+                Welcome to <strong>EasePlug</strong>. We are committed to protecting your privacy and ensuring that your personal information is handled in a safe and responsible manner. This Privacy Policy outlines how we collect, use, and protect your information when you use our services.
               </p>
                <p>
                 By using our platform, you agree to the collection and use of information in accordance with this policy. We aim for transparency and want you to understand our privacy practices.
@@ -99,7 +99,7 @@ export default function PrivacyPolicyPage() {
                 If you have any questions, concerns, or feedback about this Privacy Policy, please do not hesitate to contact us.
               </p>
               <p>
-                You can reach us at <a href="mailto:privacy@easedata.com">privacy@easedata.com</a>.
+                You can reach us at <a href="mailto:privacy@easeplug.com">privacy@easeplug.com</a>.
               </p>
             </TabsContent>
           </div>

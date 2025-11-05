@@ -20,7 +20,7 @@ export default function TermsOfServicePage() {
 
         <h2>2. Services</h2>
         <p>
-          EaseData provides a platform for purchasing mini-import goods and mobile data bundles. We reserve the right to modify or discontinue any part of our services at any time.
+          EasePlug provides a platform for purchasing mini-import goods and mobile data bundles. We reserve the right to modify or discontinue any part of our services at any time.
         </p>
         
         <h2>3. User Accounts</h2>
@@ -35,7 +35,7 @@ export default function TermsOfServicePage() {
         
         <h2>5. Limitation of Liability</h2>
         <p>
-            In no event shall EaseData, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service.
+            In no event shall EasePlug, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service.
         </p>
         
         <h2>6. Governing Law</h2>
@@ -50,7 +50,7 @@ export default function TermsOfServicePage() {
         
         <h2>8. Contact Us</h2>
         <p>
-            If you have any questions about these Terms, please contact us at <a href="mailto:legal@easedata.com">legal@easedata.com</a>.
+            If you have any questions about these Terms, please contact us at <a href="mailto:legal@easeplug.com">legal@easeplug.com</a>.
         </p>
 
       </div>

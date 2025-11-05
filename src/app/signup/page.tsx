@@ -14,7 +14,7 @@ export default function SignupPage() {
             <Logo />
           </div>
           <CardTitle className="text-2xl">Create an Account</CardTitle>
-          <CardDescription>Join EaseData and start shopping with convenience.</CardDescription>
+          <CardDescription>Join EasePlug and start shopping with convenience.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
            <div className="grid gap-2">

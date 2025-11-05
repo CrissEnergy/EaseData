@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { CartProvider } from '@/context/cart-context';
 
 export const metadata: Metadata = {
-  title: 'EaseData - Seamless Shopping',
+  title: 'EasePlug - Seamless Shopping',
   description: 'Your one-stop shop for mini-import goods and mobile data bundles.',
 };
 

@@ -58,7 +58,7 @@ export default function ContactPage() {
             <CardContent className="space-y-4 text-foreground/80">
                 <div className="flex items-center gap-4">
                     <Mail className="h-5 w-5 text-primary" />
-                    <a href="mailto:support@easedata.com" className="hover:text-primary">support@easedata.com</a>
+                    <a href="mailto:support@easeplug.com" className="hover:text-primary">support@easeplug.com</a>
                 </div>
                  <div className="flex items-center gap-4">
                     <Phone className="h-5 w-5 text-primary" />
