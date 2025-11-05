@@ -49,7 +49,7 @@ export default function BundlesPage() {
                     <CardDescription>{bundle.data} valid for {bundle.validity}</CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1 flex flex-col justify-end">
-                    <p className="text-3xl font-bold text-primary">${bundle.price.toFixed(2)}</p>
+                    <p className="text-3xl font-bold text-primary">GH₵{bundle.price.toFixed(2)}</p>
                   </CardContent>
                   <div className="p-4 pt-0">
                      <Button className="w-full">

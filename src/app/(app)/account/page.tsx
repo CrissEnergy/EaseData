@@ -39,7 +39,7 @@ export default function AccountPage() {
               <CardDescription>Your available balance</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-4xl font-bold tracking-tighter">${user.walletBalance.toFixed(2)}</p>
+              <p className="text-4xl font-bold tracking-tighter">GH₵{user.walletBalance.toFixed(2)}</p>
               <Button className="w-full mt-4">Deposit Funds</Button>
             </CardContent>
           </Card>

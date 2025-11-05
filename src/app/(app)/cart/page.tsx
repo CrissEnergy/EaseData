@@ -66,7 +66,7 @@ export default function CartPage() {
                 />
                 <div className="flex-1 ml-4">
                   <Link href={`/products/${item.product.id}`} className="font-semibold hover:text-primary transition-colors">{item.product.name}</Link>
-                  <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                  <p className="text-sm text-muted-foreground">GH₵{item.product.price.toFixed(2)}</p>
                   <div className="flex items-center mt-2">
                     <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
                       <Minus className="h-4 w-4" />
@@ -78,7 +78,7 @@ export default function CartPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-lg">${(item.product.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-bold text-lg">GH₵{(item.product.price * item.quantity).toFixed(2)}</p>
                   <Button variant="ghost" size="icon" className="mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.product.id)}>
                     <Trash2 className="h-5 w-5" />
                   </Button>
@@ -96,20 +96,20 @@ export default function CartPage() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-medium">${subtotal.toFixed(2)}</span>
+                  <span className="font-medium">GH₵{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
-                  <span className="font-medium">${shipping.toFixed(2)}</span>
+                  <span className="font-medium">GH₵{shipping.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Taxes (8%)</span>
-                  <span>${taxes.toFixed(2)}</span>
+                  <span>GH₵{taxes.toFixed(2)}</span>
                 </div>
                 <Separator />
                 <div className="flex justify-between text-xl font-bold">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>GH₵{total.toFixed(2)}</span>
                 </div>
               </CardContent>
               <CardFooter>

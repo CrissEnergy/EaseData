@@ -34,7 +34,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </CardContent>
       <CardFooter className="p-4 flex justify-between items-center">
         <span className="text-2xl font-bold text-primary">
-          ${product.price.toFixed(2)}
+          GH₵{product.price.toFixed(2)}
         </span>
         <Button size="icon" aria-label="Add to cart">
           <ShoppingCart className="h-5 w-5" />
