@@ -43,16 +43,17 @@ import {
 import { collection, doc } from 'firebase/firestore';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { useCollection, useFirestore, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirestore, deleteDocumentNonBlocking, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import type { Product } from '@/lib/types';
 
 export default function AdminProductsPage() {
   const firestore = useFirestore();
-  const productsCollection = collection(firestore, 'products');
+  const productsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
   const { data: products, isLoading } = useCollection<Product>(productsCollection);
   const { toast } = useToast();
 
   const handleDelete = (productId: string, productName: string) => {
+    if (!firestore) return;
     const productDoc = doc(firestore, 'products', productId);
     deleteDocumentNonBlocking(productDoc);
     toast({
@@ -62,6 +63,7 @@ export default function AdminProductsPage() {
   };
 
   const handleToggleFeatured = (productId: string, productName: string, isFeatured: boolean) => {
+    if (!firestore) return;
     const productDoc = doc(firestore, 'products', productId);
     updateDocumentNonBlocking(productDoc, { featured: !isFeatured });
     toast({
