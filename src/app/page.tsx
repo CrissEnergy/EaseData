@@ -7,14 +7,18 @@ import { ArrowRight, Box, CheckCircle, Smartphone } from 'lucide-react';
 import { ProductCard } from '@/components/product-card';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
+import { CartProvider } from '@/context/cart-context';
 
-export default function Home() {
+function HomePageContent() {
   const firestore = useFirestore();
-  const productsCollection = collection(firestore, 'products');
-  const featuredQuery = query(productsCollection, where('featured', '==', true));
+  const featuredQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const productsCollection = collection(firestore, 'products');
+    return query(productsCollection, where('featured', '==', true));
+  }, [firestore]);
   const { data: featuredProducts } = useCollection<Product>(featuredQuery);
 
 
@@ -111,4 +115,13 @@ export default function Home() {
       <Footer />
     </div>
   );
+}
+
+
+export default function Home() {
+  return (
+    <CartProvider>
+      <HomePageContent />
+    </CartProvider>
+  )
 }

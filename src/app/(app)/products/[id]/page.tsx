@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -17,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Review, Product } from '@/lib/types';
-import { useDoc, useCollection, useFirestore } from '@/firebase';
+import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where } from 'firebase/firestore';
 
 
@@ -47,11 +48,15 @@ export default function ProductDetailPage() {
   const [reviewerName, setReviewerName] = useState('');
   
   const productId = typeof params.id === 'string' ? params.id : '';
-  const productDocRef = doc(firestore, 'products', productId);
+  const productDocRef = useMemoFirebase(() => firestore ? doc(firestore, 'products', productId) : null, [firestore, productId]);
   const { data: product, isLoading } = useDoc<Product>(productDocRef);
 
-  const productsCollection = collection(firestore, 'products');
-  const relatedQuery = product ? query(productsCollection, where('category', '==', product.category)) : null;
+  const relatedQuery = useMemoFirebase(() => {
+    if (!firestore || !product) return null;
+    const productsCollection = collection(firestore, 'products');
+    return query(productsCollection, where('category', '==', product.category));
+  }, [firestore, product]);
+
   const { data: relatedProductsData } = useCollection<Product>(relatedQuery);
   const relatedProducts = relatedProductsData?.filter(p => p.id !== productId).slice(0, 3) || [];
 
