@@ -42,6 +42,15 @@ import { useCart } from "@/context/cart-context";
 import { useToast } from "@/hooks/use-toast";
 import { CSVLink } from "react-csv";
 import type { Order } from "@/lib/types";
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import type { UserOptions } from 'jspdf-autotable';
+import htmlToDocx from 'html-to-docx';
+import { saveAs } from 'file-saver';
+
+interface jsPDFWithAutoTable extends jsPDF {
+  autoTable: (options: UserOptions) => void;
+}
 
 export default function AdminOrdersPage() {
   const { orders, updateOrderStatus, deleteOrder } = useCart();
@@ -63,13 +72,6 @@ export default function AdminOrdersPage() {
         variant: 'destructive'
     })
   }
-  
-  const handleExportNotice = (fileType: string) => {
-    toast({
-      title: "Coming Soon!",
-      description: `Exporting as ${fileType} is currently in development.`,
-    });
-  };
 
   const csvHeaders = [
     { label: "Order ID", key: "order" },
@@ -87,6 +89,50 @@ export default function AdminOrdersPage() {
     total: o.total.toFixed(2),
     type: o.type ?? 'Product',
   }));
+
+  const exportPDF = () => {
+    const doc = new jsPDF() as jsPDFWithAutoTable;
+    doc.autoTable({
+        head: [['Order ID', 'Customer', 'Date', 'Status', 'Type', 'Total']],
+        body: orders.map(o => [o.order, o.customer, o.date, o.status, o.type ?? 'Product', `GH₵${o.total.toFixed(2)}`])
+    });
+    doc.save('orders.pdf');
+  };
+
+  const exportWord = async () => {
+    let tableHtml = `
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid black; padding: 8px;">Order ID</th>
+                    <th style="border: 1px solid black; padding: 8px;">Customer</th>
+                    <th style="border: 1px solid black; padding: 8px;">Date</th>
+                    <th style="border: 1px solid black; padding: 8px;">Status</th>
+                    <th style="border: 1px solid black; padding: 8px;">Type</th>
+                    <th style="border: 1px solid black; padding: 8px;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${orders.map(o => `
+                    <tr>
+                        <td style="border: 1px solid black; padding: 8px;">${o.order}</td>
+                        <td style="border: 1px solid black; padding: 8px;">${o.customer}</td>
+                        <td style="border: 1px solid black; padding: 8px;">${o.date}</td>
+                        <td style="border: 1px solid black; padding: 8px;">${o.status}</td>
+                        <td style="border: 1px solid black; padding: 8px;">${o.type ?? 'Product'}</td>
+                        <td style="border: 1px solid black; padding: 8px;">GH₵${o.total.toFixed(2)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+    const fileBuffer = await htmlToDocx(tableHtml, undefined, {
+        table: { row: { cantSplit: true } },
+        footer: true,
+        pageNumber: true,
+    });
+    saveAs(fileBuffer as Blob, 'orders.docx');
+  };
 
   return (
      <Card>
@@ -106,8 +152,8 @@ export default function AdminOrdersPage() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => handleExportNotice('PDF')}>Export as PDF</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleExportNotice('Word')}>Export as Word</DropdownMenuItem>
+                <DropdownMenuItem onClick={exportPDF}>Export as PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={exportWord}>Export as Word</DropdownMenuItem>
                  <DropdownMenuItem asChild>
                     <CSVLink 
                         data={csvData}
