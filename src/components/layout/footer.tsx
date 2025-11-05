@@ -34,10 +34,10 @@ export function Footer() {
              <div>
               <h3 className="font-semibold text-foreground">Company</h3>
               <ul className="mt-4 space-y-3">
-                <li><Link href="#" className="text-foreground/60 hover:text-foreground transition-colors">About Us</Link></li>
-                <li><Link href="#" className="text-foreground/60 hover:text-foreground transition-colors">Contact</Link></li>
-                <li><Link href="#" className="text-foreground/60 hover:text-foreground transition-colors">Privacy Policy</Link></li>
-                <li><Link href="#" className="text-foreground/60 hover:text-foreground transition-colors">Terms of Service</Link></li>
+                <li><Link href="/about" className="text-foreground/60 hover:text-foreground transition-colors">About Us</Link></li>
+                <li><Link href="/contact" className="text-foreground/60 hover:text-foreground transition-colors">Contact</Link></li>
+                <li><Link href="/privacy" className="text-foreground/60 hover:text-foreground transition-colors">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="text-foreground/60 hover:text-foreground transition-colors">Terms of Service</Link></li>
               </ul>
             </div>
           </div>
