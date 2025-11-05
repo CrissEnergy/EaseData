@@ -1,0 +1,556 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:1 UserProfile)"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "kycStatus": {
+          "type": "string",
+          "description": "Know Your Customer (KYC) status of the user (e.g., 'pending', 'approved', 'rejected')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "fullName",
+        "email"
+      ]
+    },
+    "Wallet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Wallet",
+      "type": "object",
+      "description": "Represents a user's wallet for storing funds within the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Wallet entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:1 Wallet)"
+        },
+        "balance": {
+          "type": "number",
+          "description": "Current balance in the wallet."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency of the wallet balance (e.g., 'USD', 'EUR')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the wallet was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "balance",
+        "currency"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product available for sale.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the product."
+        },
+        "inventory": {
+          "type": "number",
+          "description": "Number of units currently in stock."
+        },
+        "importFees": {
+          "type": "number",
+          "description": "Import fees associated with the product."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category entity. (Relationship: Category 1:N Product)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl",
+        "price",
+        "inventory",
+        "categoryId"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a category of products.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "ShoppingCart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShoppingCart",
+      "type": "object",
+      "description": "Represents a user's shopping cart.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ShoppingCart entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:1 ShoppingCart)"
+        },
+        "productIds": {
+          "type": "array",
+          "description": "References to Products in the cart. (Relationship: ShoppingCart 1:N Product)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quantities": {
+          "type": "array",
+          "description": "The quantities for each product in the cart. Must be the same length as productIds.",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productIds",
+        "quantities"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the order (e.g., 'pending', 'processing', 'shipped', 'delivered')."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "Shipping address for the order."
+        },
+        "productId": {
+          "type": "array",
+          "description": "References to Products in the cart. (Relationship: Order 1:N Product)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quantities": {
+          "type": "array",
+          "description": "The quantities for each product in the order. Must be the same length as productIds.",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "status",
+        "shippingAddress",
+        "productId",
+        "quantities"
+      ]
+    },
+    "Coupon": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Coupon",
+      "type": "object",
+      "description": "Represents a coupon or discount code.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Coupon entity."
+        },
+        "code": {
+          "type": "string",
+          "description": "Coupon code."
+        },
+        "discountType": {
+          "type": "string",
+          "description": "Type of discount ('percentage', 'fixed')."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Amount of the discount."
+        },
+        "usageLimit": {
+          "type": "number",
+          "description": "Maximum number of times the coupon can be used."
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "Date the coupon expires.",
+          "format": "date-time"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Product associated with the coupon."
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "discountType",
+        "discountAmount"
+      ]
+    },
+    "MobileBundle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MobileBundle",
+      "type": "object",
+      "description": "Represents a mobile internet bundle offered for sale.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MobileBundle entity."
+        },
+        "provider": {
+          "type": "string",
+          "description": "Mobile network provider (e.g., 'MTN', 'Telecel')."
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Name of the bundle package (e.g., 'Daily 1GB', 'Weekly 5GB')."
+        },
+        "dataAmount": {
+          "type": "string",
+          "description": "Amount of data included in the bundle (e.g., '1GB', '5GB')."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the mobile bundle."
+        },
+        "validityPeriod": {
+          "type": "string",
+          "description": "Validity period of the bundle (e.g., '1 day', '7 days')."
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "packageName",
+        "dataAmount",
+        "price",
+        "validityPeriod"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a transaction made by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Transaction entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:N Transaction)"
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "Date of the transaction.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction."
+        },
+        "transactionType": {
+          "type": "string",
+          "description": "Type of transaction (e.g., 'deposit', 'purchase', 'withdrawal')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the transaction."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order entity, if applicable. (Relationship: Order 1:1 Transaction)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "transactionDate",
+        "amount",
+        "transactionType"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userProfileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information.  Authorization rules will ensure that users can only access their own profiles or admins can access all profiles.",
+          "params": [
+            {
+              "name": "userProfileId",
+              "description": "The unique identifier of the user profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/wallet",
+        "definition": {
+          "entityName": "Wallet",
+          "schema": {
+            "$ref": "#/backend/entities/Wallet"
+          },
+          "description": "Stores wallet information for each user.  Path-based ownership enforces that only the user can access their own wallet.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information. Authorization rules will ensure that only admins can create/update/delete products, while all users can read them.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores product category information.  Authorization rules will ensure that only admins can create/update/delete categories, while all users can read them.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier of the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shoppingCart",
+        "definition": {
+          "entityName": "ShoppingCart",
+          "schema": {
+            "$ref": "#/backend/entities/ShoppingCart"
+          },
+          "description": "Stores shopping cart information for each user.  Path-based ownership enforces that only the user can access their own shopping cart.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for each user.  Path-based ownership enforces that only the user can access their own orders.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/coupons/{couponId}",
+        "definition": {
+          "entityName": "Coupon",
+          "schema": {
+            "$ref": "#/backend/entities/Coupon"
+          },
+          "description": "Stores coupon information. Authorization rules will ensure that only admins can create/update/delete coupons, while all users can read them (to validate).",
+          "params": [
+            {
+              "name": "couponId",
+              "description": "The unique identifier of the coupon."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/mobileBundles/{mobileBundleId}",
+        "definition": {
+          "entityName": "MobileBundle",
+          "schema": {
+            "$ref": "#/backend/entities/MobileBundle"
+          },
+          "description": "Stores mobile bundle information.  Authorization rules will ensure that only admins can create/update/delete mobile bundles, while all users can read them.",
+          "params": [
+            {
+              "name": "mobileBundleId",
+              "description": "The unique identifier of the mobile bundle."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction information for each user.  Path-based ownership enforces that only the user can access their own transactions.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "transactionId",
+              "description": "The unique identifier of the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "adminRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Collection to store admin role assignments.  The presence of a document indicates admin privileges. Existence over content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support EaseData's e-commerce platform, focusing on security, scalability, and maintainability. It adheres to the principles of Authorization Independence, Structural Segregation, and standardized Access Modeling.  \n\n**Authorization Independence:**  Authorization independence is achieved primarily through path-based ownership for user-specific data and membership maps for collaborative or shared resources. User-specific data (UserProfile, Wallet, ShoppingCart, Orders, Transactions) are stored under the `/users/{userId}` path, where security rules can easily verify `request.auth.uid == userId`. This eliminates the need for `get()` calls to parent documents for authorization.\n\n**Structural Segregation:** Collections are segregated based on their security needs. User-owned data resides in `/users/{userId}/...`, while global data (Categories, Products, MobileBundles, Coupons) reside in root-level collections.  This segregation simplifies security rules by ensuring that all documents within a collection share the same access requirements.\n\n**Access Modeling:**  Path-based ownership is the primary access model for private user data.  The `/users/{userId}` path structure inherently grants ownership to the authenticated user with matching `uid`. This approach is secure, efficient, and simplifies rule creation.  Global data like Categories, Products, MobileBundles, and Coupons will need more nuanced rules, potentially based on admin roles. This can be accomplished by checking for the existence of a document `/roles_admin/{uid}` for elevated privileges.\n\n**QAPs (Rules Are Not Filters):** The data structure facilitates secure `list` operations by avoiding complex filtering logic within security rules. The segregation of user-specific data into subcollections under `/users/{userId}` ensures that listing operations are scoped to the authenticated user's data. Global collections like `/products` and `/categories` are designed to support safe listing operations, potentially with pagination and limitations on the data returned. If filtering of products needs to be done, this should be done with query constraints not in the security rules.\n\nFor instance, consider the `orders` subcollection: `/users/{userId}/orders/{orderId}`. The rule `allow read, write: if request.auth.uid == userId` allows the listing and CRUD operations of the orders only for a logged-in user matching the userId. The authorization rules can be written such that they only check simple equality checks. Similarly, the structure supports creating a highly secure and scalable application with clear ownership, permissions and rules."
+  }
+}

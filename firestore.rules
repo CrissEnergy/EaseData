@@ -1,0 +1,200 @@
+/**
+ * @description This ruleset enforces a strict user-ownership model for private user data and allows public read access with admin-controlled writes for global data.
+ * @dataStructure
+ *   - `/userProfiles/{userProfileId}`: Stores user profile information.
+ *   - `/users/{userId}/wallet`: Stores user wallet information.
+ *   - `/products/{productId}`: Stores product information.
+ *   - `/categories/{categoryId}`: Stores product category information.
+ *   - `/users/{userId}/shoppingCart`: Stores user shopping cart information.
+ *   - `/users/{userId}/orders/{orderId}`: Stores user order information.
+ *   - `/coupons/{couponId}`: Stores coupon information.
+ *   - `/mobileBundles/{mobileBundleId}`: Stores mobile bundle information.
+ *   - `/users/{userId}/transactions/{transactionId}`: Stores user transaction information.
+ *   - `/roles_admin/{userId}`: Stores admin role assignments. Existence indicates admin privileges.
+ * @keySecurityDecisions
+ *   - User-specific data is stored under `/users/{userId}` and is only accessible to the authenticated user matching the `userId`.
+ *   - Global data (Categories, Products, MobileBundles, Coupons) is publicly readable but only writable by administrators.
+ *   - Listing operations are secured by path-based ownership and are scoped to the authenticated user's data where applicable.
+ *   - Admin privileges are determined by the existence of a document in the `/roles_admin/{uid}` collection.
+ * @denormalizationForAuthorization
+ *   - No explicit denormalization is needed as the path-based structure allows for simple ownership checks.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows users to read and write their own profile data, while admins can read all profiles.
+     * @path /userProfiles/{userProfileId}
+     * @allow (get, update, delete) User with matching ID can read and modify their own profile.
+     * @allow (get, list) Admin can read any profile.
+     * @deny (create, update, delete) Non-admin user attempts to modify another user's profile.
+     * @principle Enforces document ownership for writes and allows admin override for reads.
+     */
+    match /userProfiles/{userProfileId} {
+      allow get: if isSignedIn() && (isOwner(userProfileId) || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if false;
+      allow update: if isSignedIn() && isExistingOwner(userProfileId);
+      allow delete: if isSignedIn() && isExistingOwner(userProfileId);
+    }
+
+    /**
+     * @description Allows a user to manage their own wallet.
+     * @path /users/{userId}/wallet
+     * @allow (get, create, update, delete) User with matching ID can manage their wallet.
+     * @deny (get, create, update, delete) User attempts to access another user's wallet.
+     * @principle Restricts access to a user's own wallet data.
+     */
+    match /users/{userId}/wallet {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allows admins to manage products, while all users can read product information.
+     * @path /products/{productId}
+     * @allow (get, list) All users can read product information.
+     * @allow (create, update, delete) Only admins can manage products.
+     * @deny (create, update, delete) Non-admin user attempts to modify product information.
+     * @principle Public read access with admin-only writes.
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
+    }
+
+    /**
+     * @description Allows admins to manage categories, while all users can read category information.
+     * @path /categories/{categoryId}
+     * @allow (get, list) All users can read category information.
+     * @allow (create, update, delete) Only admins can manage categories.
+     * @deny (create, update, delete) Non-admin user attempts to modify category information.
+     * @principle Public read access with admin-only writes.
+     */
+    match /categories/{categoryId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
+    }
+
+    /**
+     * @description Allows a user to manage their own shopping cart.
+     * @path /users/{userId}/shoppingCart
+     * @allow (get, create, update, delete) User with matching ID can manage their shopping cart.
+     * @deny (get, create, update, delete) User attempts to access another user's shopping cart.
+     * @principle Restricts access to a user's own shopping cart data.
+     */
+    match /users/{userId}/shoppingCart {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allows a user to manage their own orders.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (get, create, update, delete) User with matching ID can manage their orders.
+     * @deny (get, create, update, delete) User attempts to access another user's orders.
+     * @principle Restricts access to a user's own order data.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allows admins to manage coupons, while all users can read coupon information.
+     * @path /coupons/{couponId}
+     * @allow (get, list) All users can read coupon information.
+     * @allow (create, update, delete) Only admins can manage coupons.
+     * @deny (create, update, delete) Non-admin user attempts to modify coupon information.
+     * @principle Public read access with admin-only writes.
+     */
+    match /coupons/{couponId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
+    }
+
+    /**
+     * @description Allows admins to manage mobile bundles, while all users can read mobile bundle information.
+     * @path /mobileBundles/{mobileBundleId}
+     * @allow (get, list) All users can read mobile bundle information.
+     * @allow (create, update, delete) Only admins can manage mobile bundles.
+     * @deny (create, update, delete) Non-admin user attempts to modify mobile bundle information.
+     * @principle Public read access with admin-only writes.
+     */
+    match /mobileBundles/{mobileBundleId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
+    }
+
+    /**
+     * @description Allows a user to manage their own transactions.
+     * @path /users/{userId}/transactions/{transactionId}
+     * @allow (get, create, update, delete) User with matching ID can manage their transactions.
+     * @deny (get, create, update, delete) User attempts to access another user's transactions.
+     * @principle Restricts access to a user's own transaction data.
+     */
+    match /users/{userId}/transactions/{transactionId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+        /**
+         * @description Allows only admins to manage admin roles by creating and deleting documents
+         * @path /roles_admin/{userId}
+         * @allow (get, create, update, delete) User is an admin.
+         * @deny (get, create, update, delete) User is not an admin.
+         * @principle Restricts access to admin-only roles
+         */
+    match /roles_admin/{userId} {
+          allow get: if isSignedIn() && isAdmin();
+          allow list: if isSignedIn() && isAdmin();
+          allow create: if isSignedIn() && isAdmin();
+          allow update: if false;
+          allow delete: if isSignedIn() && isAdmin();
+    }
+  }
+
+  // Helper function to determine if the user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  // Helper function to determine if the user is the owner of the document.
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+    // Helper function to determine if the user is the owner of the document and it exists.
+  function isExistingOwner(userId) {
+    return isOwner(userId) && resource != null;
+  }
+
+  // Helper function to determine if the user is an admin.
+  function isAdmin() {
+    return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+  }
+}
