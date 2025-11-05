@@ -1,3 +1,4 @@
+
 import type { Product, DataBundle, Order } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -79,12 +80,44 @@ export const mockProducts: Product[] = [
 ];
 
 export const mockDataBundles: DataBundle[] = [
-    { id: 'm1', provider: 'MTN', packageName: 'Daily 1GB', price: 5.00, data: '1GB', validity: '24 hours' },
-    { id: 'm2', provider: 'MTN', packageName: 'Weekly 5GB', price: 20.00, data: '5GB', validity: '7 days' },
-    { id: 't1', provider: 'Telecel', packageName: 'Daily 1.5GB', price: 5.00, data: '1.5GB', validity: '24 hours' },
-    { id: 't2', provider: 'Telecel', packageName: 'Monthly 10GB', price: 50.00, data: '10GB', validity: '30 days' },
-    { id: 'a1', provider: 'AirtelTigo', packageName: 'Midnight 2GB', price: 3.00, data: '2GB', validity: '6 hours' },
-    { id: 'a2', provider: 'AirtelTigo', packageName: 'Weekly 7GB', price: 25.00, data: '7GB', validity: '7 days' },
+    // MTN
+    { id: 'm1', provider: 'MTN', packageName: '1GB', data: '1GB', price: 5.5, validity: 'Unlimited' },
+    { id: 'm2', provider: 'MTN', packageName: '2GB', data: '2GB', price: 11, validity: 'Unlimited' },
+    { id: 'm3', provider: 'MTN', packageName: '3GB', data: '3GB', price: 17, validity: 'Unlimited' },
+    { id: 'm4', provider: 'MTN', packageName: '4GB', data: '4GB', price: 22, validity: 'Unlimited' },
+    { id: 'm5', provider: 'MTN', packageName: '5GB', data: '5GB', price: 27, validity: 'Unlimited' },
+    { id: 'm6', provider: 'MTN', packageName: '6GB', data: '6GB', price: 32, validity: 'Unlimited' },
+    { id: 'm7', provider: 'MTN', packageName: '7GB', data: '7GB', price: 36, validity: 'Unlimited' },
+    { id: 'm8', provider: 'MTN', packageName: '8GB', data: '8GB', price: 41, validity: 'Unlimited' },
+    { id: 'm9', provider: 'MTN', packageName: '9GB', data: '9GB', price: 46, validity: 'Unlimited' },
+    { id: 'm10', provider: 'MTN', packageName: '10GB', data: '10GB', price: 50, validity: 'Unlimited' },
+    { id: 'm11', provider: 'MTN', packageName: '15GB', data: '15GB', price: 74, validity: 'Unlimited' },
+    { id: 'm12', provider: 'MTN', packageName: '20GB', data: '20GB', price: 99, validity: 'Unlimited' },
+    { id: 'm13', provider: 'MTN', packageName: '25GB', data: '25GB', price: 120, validity: 'Unlimited' },
+    { id: 'm14', provider: 'MTN', packageName: '30GB', data: '30GB', price: 140, validity: 'Unlimited' },
+    { id: 'm15', provider: 'MTN', packageName: '40GB', data: '40GB', price: 178, validity: 'Unlimited' },
+    { id: 'm16', provider: 'MTN', packageName: '50GB', data: '50GB', price: 245, validity: 'Unlimited' },
+    { id: 'm17', provider: 'MTN', packageName: '100GB', data: '100GB', price: 445, validity: 'Unlimited' },
+    // AirtelTigo
+    { id: 'a1', provider: 'AirtelTigo', packageName: '1GB', data: '1GB', price: 5.00, validity: 'Unlimited' },
+    { id: 'a2', provider: 'AirtelTigo', packageName: '2GB', data: '2GB', price: 10.00, validity: 'Unlimited' },
+    { id: 'a3', provider: 'AirtelTigo', packageName: '3GB', data: '3GB', price: 14.5, validity: 'Unlimited' },
+    { id: 'a4', provider: 'AirtelTigo', packageName: '4GB', data: '4GB', price: 19.00, validity: 'Unlimited' },
+    { id: 'a5', provider: 'AirtelTigo', packageName: '5GB', data: '5GB', price: 24.00, validity: 'Unlimited' },
+    { id: 'a6', provider: 'AirtelTigo', packageName: '6GB', data: '6GB', price: 29.00, validity: 'Unlimited' },
+    { id: 'a7', provider: 'AirtelTigo', packageName: '10GB', data: '10GB', price: 50.00, validity: 'Unlimited' },
+    { id: 'a8', provider: 'AirtelTigo', packageName: '15GB', data: '15GB', price: 70.00, validity: 'Unlimited' },
+    { id: 'a9', provider: 'AirtelTigo', packageName: '20GB', data: '20GB', price: 90.00, validity: 'Unlimited' },
+    { id: 'a10', provider: 'AirtelTigo', packageName: '25GB', data: '25GB', price: 85.00, validity: 'Unlimited' },
+    { id: 'a11', provider: 'AirtelTigo', packageName: '50GB', data: '50GB', price: 160.00, validity: 'Unlimited' },
+    { id: 'a12', provider: 'AirtelTigo', packageName: '80GB', data: '80GB', price: 240.00, validity: 'Unlimited' },
+    { id: 'a13', provider: 'AirtelTigo', packageName: '100GB', data: '100GB', price: 310.00, validity: 'Unlimited' },
+    // Telecel
+    { id: 't1', provider: 'Telecel', packageName: '5GB', data: '5GB', price: 25, validity: 'Unlimited' },
+    { id: 't2', provider: 'Telecel', packageName: '10GB', data: '10GB', price: 48, validity: 'Unlimited' },
+    { id: 't3', provider: 'Telecel', packageName: '15GB', data: '15GB', price: 70, validity: 'Unlimited' },
+    { id: 't4', provider: 'Telecel', packageName: '20GB', data: '20GB', price: 90, validity: 'Unlimited' },
+    { id: 't5', provider: 'Telecel', packageName: '30GB', data: '30GB', price: 132, validity: 'Unlimited' },
 ];
 
 export const mockAdminOrders: Order[] = [
