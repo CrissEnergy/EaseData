@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Badge } from "@/components/ui/badge"
@@ -25,12 +26,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { MoreHorizontal, File, Package, Wifi } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { MoreHorizontal, File, Package, Wifi, Trash2, ChevronDown } from "lucide-react"
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminOrdersPage() {
-  const { orders, updateOrderStatus } = useCart();
+  const { orders, updateOrderStatus, deleteOrder } = useCart();
   const { toast } = useToast();
 
   const handleStatusChange = (orderId: string, status: "Shipped" | "Cancelled") => {
@@ -39,6 +51,15 @@ export default function AdminOrdersPage() {
       title: "Order Updated",
       description: `Order ${orderId} has been marked as ${status}.`
     });
+  }
+
+  const handleDeleteOrder = (orderId: string) => {
+    deleteOrder(orderId);
+    toast({
+        title: 'Order Deleted',
+        description: `Order ${orderId} has been successfully deleted.`,
+        variant: 'destructive'
+    })
   }
 
   return (
@@ -50,10 +71,20 @@ export default function AdminOrdersPage() {
             Manage your orders and view their status.
             </CardDescription>
         </div>
-        <Button size="sm" variant="outline" className="gap-1">
-          <File className="h-4 w-4" />
-          Export
-        </Button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="outline" className="gap-1">
+                    <File className="h-4 w-4" />
+                    <span>Export</span>
+                    <ChevronDown className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem>Export as PDF</DropdownMenuItem>
+                <DropdownMenuItem>Export as Word</DropdownMenuItem>
+                <DropdownMenuItem>Export as Excel</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
       </CardHeader>
       <CardContent>
         <Table>
@@ -103,6 +134,7 @@ export default function AdminOrdersPage() {
               </TableCell>
               <TableCell className="text-right">GH₵{order.total.toFixed(2)}</TableCell>
                <TableCell>
+                <AlertDialog>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -122,14 +154,35 @@ export default function AdminOrdersPage() {
                           <DropdownMenuItem onClick={() => handleStatusChange(order.order, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered' || order.status === 'Cancelled'}>
                             Mark as Shipped
                           </DropdownMenuItem>
-                          <DropdownMenuSeparator />
                           <DropdownMenuItem className="text-destructive" onClick={() => handleStatusChange(order.order, 'Cancelled')} disabled={order.status === 'Cancelled' || order.status === 'Delivered'}>
                             Cancel Order
                           </DropdownMenuItem>
                         </>
                        )}
+                       <DropdownMenuSeparator />
+                        <AlertDialogTrigger asChild>
+                           <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete Order
+                            </DropdownMenuItem>
+                        </AlertDialogTrigger>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the order <strong>{order.order}</strong>.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDeleteOrder(order.order)}>
+                        Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </TableCell>
             </TableRow>
             ))}

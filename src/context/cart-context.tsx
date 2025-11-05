@@ -40,6 +40,7 @@ interface CartContextType {
   payWithWallet: (amount: number, cartItems: CartItem[]) => void;
   orders: Order[];
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
+  deleteOrder: (orderId: string) => void;
   getOrdersForCurrentUser: () => Order[];
   products: Product[];
   addProduct: (product: Product) => void;
@@ -304,6 +305,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         prevOrders.map(o => o.order === orderId ? {...o, status} : o)
     );
   };
+  
+  const deleteOrder = (orderId: string) => {
+    setOrders(prevOrders => prevOrders.filter(o => o.order !== orderId));
+  };
 
   const getOrdersForCurrentUser = () => {
     return orders.filter(o => o.email === MOCK_USER_ID);
@@ -312,7 +317,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, products, addProduct, updateProduct, deleteProduct, toggleFeatured, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon }}>
       {children}
     </CartContext.Provider>
   );
