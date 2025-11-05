@@ -139,7 +139,9 @@ export default function AdminProductsPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href={`/admin/products/edit/${product.id}`}>Edit</Link>
+                      </DropdownMenuItem>
                        <DropdownMenuItem onClick={() => handleToggleFeatured(product.id, product.name, product.featured)}>
                         {product.featured ? 'Remove from Featured' : 'Add to Featured'}
                       </DropdownMenuItem>
