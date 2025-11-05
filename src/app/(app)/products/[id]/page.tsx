@@ -167,7 +167,7 @@ export default function ProductDetailPage() {
                         <form onSubmit={handleReviewSubmit} className="space-y-4">
                              <div className="space-y-2">
                                 <Label htmlFor="reviewerName">Your Name</Label>
-                                <Input id="reviewerName" placeholder="e.g. John Doe" value={reviewerName} onChange={(e) => setReviewerName(e.target.value)} required />
+                                <Input id="reviewerName" placeholder="e.g. Akwasi Owusu" value={reviewerName} onChange={(e) => setReviewerName(e.target.value)} required />
                             </div>
                             <div className="space-y-2">
                                 <Label>Your Rating</Label>

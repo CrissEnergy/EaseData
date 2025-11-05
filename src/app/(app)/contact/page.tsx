@@ -26,11 +26,11 @@ export default function ContactPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" placeholder="John Doe" />
+                  <Input id="name" placeholder="Akwasi Owusu" />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" placeholder="john.doe@example.com" />
+                  <Input id="email" type="email" placeholder="akwasi.owusu@example.com" />
                 </div>
               </div>
               <div className="space-y-1">

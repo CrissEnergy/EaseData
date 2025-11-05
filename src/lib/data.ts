@@ -13,19 +13,19 @@ const getImage = (id: string) => {
 const mockReviews: Review[] = [
     {
         id: 'review1',
-        author: 'Jane Doe',
+        author: 'Ama Serwaa',
         rating: 4,
         comment: "Absolutely love these! So comfortable and stylish. I get compliments every time I wear them.",
         date: "2024-07-20",
-        avatarUrl: 'https://i.pravatar.cc/150?u=jane-doe'
+        avatarUrl: 'https://i.pravatar.cc/150?u=ama-serwaa'
     },
     {
         id: 'review2',
-        author: 'John Smith',
+        author: 'Kofi Mensah',
         rating: 5,
         comment: "Excellent quality and perfect fit. The material is soft and it looks great. Highly recommended!",
         date: "2024-07-18",
-        avatarUrl: 'https://i.pravatar.cc/150?u=john-smith'
+        avatarUrl: 'https://i.pravatar.cc/150?u=kofi-mensah'
     }
 ];
 
@@ -149,8 +149,8 @@ export const mockDataBundles: DataBundle[] = [
 export const mockAdminOrders: Order[] = [
   {
     order: "ORD-2024-78921",
-    customer: "Alex Doe",
-    email: "alex.doe@example.com",
+    customer: "Akwasi Owusu",
+    email: "akwasi.owusu@example.com",
     date: "July 15, 2024",
     status: "Shipped",
     total: 165.00,
@@ -159,8 +159,8 @@ export const mockAdminOrders: Order[] = [
   },
   {
     order: "ORD-2024-78920",
-    customer: "Jane Smith",
-    email: "jane.smith@example.com",
+    customer: "Ama Serwaa",
+    email: "ama.serwaa@example.com",
     date: "July 15, 2024",
     status: "Pending",
     total: 89.99,
@@ -169,8 +169,8 @@ export const mockAdminOrders: Order[] = [
   },
   {
     order: "ORD-2024-78919",
-    customer: "John Appleseed",
-    email: "john.appleseed@example.com",
+    customer: "Yaw Boateng",
+    email: "yaw.boateng@example.com",
     date: "July 14, 2024",
     status: "Delivered",
     total: 350.00,
@@ -179,8 +179,8 @@ export const mockAdminOrders: Order[] = [
   },
   {
     order: "ORD-2024-78918",
-    customer: "Sarah Lee",
-    email: "sarah.lee@example.com",
+    customer: "Esi Amponsah",
+    email: "esi.amponsah@example.com",
     date: "July 14, 2024",
     status: "Delivered",
     total: 45.50,
@@ -189,8 +189,8 @@ export const mockAdminOrders: Order[] = [
   },
   {
     order: "ORD-2024-78917",
-    customer: "Mike Chan",
-    email: "mike.chan@example.com",
+    customer: "Kwame Nkrumah",
+    email: "kwame.nkrumah@example.com",
     date: "July 13, 2024",
     status: "Cancelled",
     total: 120.00,

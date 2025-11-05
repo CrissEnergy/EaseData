@@ -15,9 +15,9 @@ export default function AccountPage() {
   const { walletBalance, coupons } = useCart();
   
   const user = {
-    name: "Alex Doe",
-    email: "alex.doe@example.com",
-    initials: "AD",
+    name: "Akwasi Owusu",
+    email: "akwasi.owusu@example.com",
+    initials: "AO",
     avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
   };
 
