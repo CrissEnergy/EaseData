@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -33,7 +34,18 @@ const nextConfig: NextConfig = {
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {
-        fs: false
+        fs: false,
+        path: false,
+        crypto: false,
+        stream: false,
+        util: false,
+        http: false,
+        https: false,
+        zlib: false,
+        url: false,
+        punycode: false,
+        os: false,
+        constants: false,
       }
     }
     return config
