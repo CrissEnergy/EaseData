@@ -8,6 +8,7 @@ import { mockAdminOrders as initialOrders, mockProducts as initialProducts, mock
 
 // Mock current user
 const MOCK_USER_ID = "akwasi.owusu@example.com";
+const MOCK_USER_PHONE = "+233 24 123 4567";
 
 const initialTransactions: Transaction[] = [
   { id: 'txn1', type: 'Purchase' as const, description: 'Order ORD-2024-78921', amount: -165.00, date: '2024-07-15' },
@@ -294,10 +295,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       order: `ORD-${Date.now().toString().slice(-6)}`,
       customer: "Akwasi Owusu",
       email: MOCK_USER_ID,
+      phone: MOCK_USER_PHONE,
       date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
       status: "Pending",
       total: amount,
       items: cartItems.reduce((sum, item) => sum + item.quantity, 0),
+      products: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
       type: 'Product',
     };
     setOrders(prevOrders => [newOrder, ...prevOrders]);
@@ -325,10 +328,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       order: `ORD-BUNDLE-${Date.now().toString().slice(-6)}`,
       customer: "Akwasi Owusu",
       email: MOCK_USER_ID,
+      phone: MOCK_USER_PHONE,
       date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
       status: "Delivered", // Instant delivery for bundles
       total: bundle.price,
       items: 1,
+      products: [{ name: bundle.packageName, quantity: 1 }],
       type: 'Bundle',
     };
     setOrders(prevOrders => [newOrder, ...prevOrders]);

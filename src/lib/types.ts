@@ -39,10 +39,12 @@ export type Order = {
   order: string;
   customer: string;
   email: string;
+  phone: string;
   date: string;
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
   total: number;
-  items?: number;
+  items: number;
+  products: { name: string; quantity: number }[];
   type?: 'Product' | 'Bundle';
 };
 

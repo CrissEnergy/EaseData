@@ -68,17 +68,20 @@ export default function AdminOrdersPage() {
     { label: "Order ID", key: "order" },
     { label: "Customer", key: "customer" },
     { label: "Email", key: "email" },
+    { label: "Phone", key: "phone" },
     { label: "Date", key: "date" },
     { label: "Status", key: "status" },
     { label: "Total", key: "total" },
     { label: "Items", key: "items" },
     { label: "Type", key: "type" },
+    { label: "Products", key: "products" },
   ];
 
   const csvData = orders.map(o => ({
     ...o,
     total: o.total.toFixed(2),
     type: o.type ?? 'Product',
+    products: o.products.map(p => `${p.name} (x${p.quantity})`).join(', '),
   }));
 
   return (
@@ -118,11 +121,11 @@ export default function AdminOrdersPage() {
             <TableRow>
               <TableHead>Order</TableHead>
               <TableHead>Customer</TableHead>
-              <TableHead className="hidden sm:table-cell">Type</TableHead>
+              <TableHead className="hidden sm:table-cell">Products</TableHead>
               <TableHead className="hidden sm:table-cell">
                 Status
               </TableHead>
-              <TableHead className="hidden sm:table-cell">
+              <TableHead className="hidden md:table-cell">
                 Date
               </TableHead>
               <TableHead className="text-right">Amount</TableHead>
@@ -137,13 +140,15 @@ export default function AdminOrdersPage() {
               <TableCell className="font-medium">{order.order}</TableCell>
               <TableCell>
                  <div className="font-medium">{order.customer}</div>
-                 <div className="hidden text-sm text-muted-foreground md:inline">{order.email}</div>
+                 <div className="text-sm text-muted-foreground">{order.email}</div>
+                 <div className="text-sm text-muted-foreground">{order.phone}</div>
               </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                <Badge variant="outline" className="gap-1">
-                  {order.type === 'Bundle' ? <Wifi className="h-3 w-3"/> : <Package className="h-3 w-3"/>}
-                  {order.type ?? 'Product'}
-                </Badge>
+               <TableCell className="hidden sm:table-cell">
+                <div className="flex flex-col">
+                  {order.products.map(p => (
+                    <span key={p.name} className="text-sm">{p.name} (x{p.quantity})</span>
+                  ))}
+                </div>
               </TableCell>
               <TableCell className="hidden sm:table-cell">
                 <Badge className="text-xs" variant={
