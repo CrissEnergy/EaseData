@@ -48,16 +48,16 @@ export default function AdminBundlesPage() {
 
   const [provider, setProvider] = useState<'MTN' | 'Telecel' | 'AirtelTigo'>('MTN');
   const [packageName, setPackageName] = useState('');
-  const [data, setData] = useState('');
-  const [validity, setValidity] = useState('');
+  const [dataAmount, setDataAmount] = useState('');
+  const [validityPeriod, setValidityPeriod] = useState('');
   const [price, setPrice] = useState('');
   
   const resetForm = () => {
     setIsEditing(null);
     setProvider('MTN');
     setPackageName('');
-    setData('');
-    setValidity('');
+    setDataAmount('');
+    setValidityPeriod('');
     setPrice('');
   }
 
@@ -65,8 +65,8 @@ export default function AdminBundlesPage() {
     setIsEditing(bundle);
     setProvider(bundle.provider);
     setPackageName(bundle.packageName);
-    setData(bundle.data);
-    setValidity(bundle.validity);
+    setDataAmount(bundle.dataAmount);
+    setValidityPeriod(bundle.validityPeriod);
     setPrice(bundle.price.toString());
   }
   
@@ -81,7 +81,7 @@ export default function AdminBundlesPage() {
   }
 
   const handleSubmit = () => {
-    if (!firestore || !provider || !packageName || !data || !validity || !price) {
+    if (!firestore || !provider || !packageName || !dataAmount || !validityPeriod || !price) {
       toast({ variant: 'destructive', title: 'Missing Fields', description: 'Please fill out all fields.' });
       return;
     }
@@ -89,8 +89,8 @@ export default function AdminBundlesPage() {
     const bundleData = {
       provider,
       packageName,
-      dataAmount: data,
-      validityPeriod: validity,
+      dataAmount: dataAmount,
+      validityPeriod: validityPeriod,
       price: parseFloat(price),
     };
 
@@ -98,7 +98,8 @@ export default function AdminBundlesPage() {
       updateDocumentNonBlocking(doc(firestore, 'mobileBundles', isEditing.id), bundleData);
       toast({ title: 'Bundle Updated', description: `The ${packageName} bundle has been updated.`});
     } else {
-      addDocumentNonBlocking(collection(firestore, 'mobileBundles'), bundleData);
+      if (!bundlesCollection) return;
+      addDocumentNonBlocking(bundlesCollection, bundleData);
       toast({ title: 'Bundle Added', description: `The ${packageName} bundle has been added.`});
     }
     
@@ -137,11 +138,11 @@ export default function AdminBundlesPage() {
             </div>
              <div className="grid gap-2">
               <Label htmlFor="data">Data Amount</Label>
-              <Input id="data" value={data} onChange={(e) => setData(e.target.value)} placeholder="e.g. 5GB" />
+              <Input id="data" value={dataAmount} onChange={(e) => setDataAmount(e.target.value)} placeholder="e.g. 5GB" />
             </div>
              <div className="grid gap-2">
               <Label htmlFor="validity">Validity</Label>
-              <Input id="validity" value={validity} onChange={(e) => setValidity(e.target.value)} placeholder="e.g. 30 Days" />
+              <Input id="validity" value={validityPeriod} onChange={(e) => setValidityPeriod(e.target.value)} placeholder="e.g. 30 Days" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="price">Price (GH₵)</Label>
@@ -181,8 +182,8 @@ export default function AdminBundlesPage() {
                   <TableRow key={bundle.id}>
                     <TableCell>{bundle.provider}</TableCell>
                     <TableCell>{bundle.packageName}</TableCell>
-                    <TableCell>{bundle.data}</TableCell>
-                    <TableCell>{bundle.validity}</TableCell>
+                    <TableCell>{bundle.dataAmount}</TableCell>
+                    <TableCell>{bundle.validityPeriod}</TableCell>
                     <TableCell className="text-right">GH₵{bundle.price.toFixed(2)}</TableCell>
                     <TableCell className="text-right">
                        <AlertDialog>
