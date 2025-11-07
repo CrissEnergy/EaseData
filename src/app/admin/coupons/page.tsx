@@ -156,9 +156,9 @@ export default function AdminCouponsPage() {
                         {coupons?.map(coupon => (
                             <TableRow key={coupon.id}>
                                 <TableCell className="font-mono font-medium">{coupon.code}</TableCell>
-                                <TableCell className="capitalize">{coupon.type}</TableCell>
+                                <TableCell className="capitalize">{coupon.discountType}</TableCell>
                                 <TableCell>
-                                    {coupon.type === 'fixed' ? `GH₵${coupon.value.toFixed(2)}` : `${coupon.value}%`}
+                                    {coupon.discountType === 'fixed' ? `GH₵${coupon.discountAmount.toFixed(2)}` : `${coupon.discountAmount}%`}
                                 </TableCell>
                                 <TableCell className="text-right">
                                      <AlertDialog>
