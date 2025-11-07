@@ -1,7 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,14 +19,15 @@ import {
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from '@/components/ui/sheet';
 import { Logo } from '@/components/logo';
+import { useUser } from '@/firebase';
+import { useEffect } from 'react';
 
 const navLinks = [
   { href: '/admin', label: 'Dashboard', icon: Home },
-  { href: '/admin/orders', label: 'Orders', icon: ShoppingCart, badge: 6 },
+  { href: '/admin/orders', label: 'Orders', icon: ShoppingCart },
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/bundles', label: 'Bundles', icon: Wifi },
   { href: '/admin/customers', label: 'Customers', icon: Users },
-  { href: '/admin/analytics', label: 'Analytics', icon: LineChart },
   { href: '/admin/coupons', label: 'Coupons', icon: Ticket },
 ];
 
@@ -45,11 +47,6 @@ function AdminSidebarNav() {
         >
           <link.icon className="h-4 w-4" />
           {link.label}
-          {link.badge && (
-            <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-              {link.badge}
-            </Badge>
-          )}
         </Link>
       ))}
     </nav>
@@ -61,11 +58,39 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    // If loading is finished and there's no user, redirect to login page.
+    // We also make sure we are not already on the login page to avoid a redirect loop.
+    if (!isUserLoading && !user && pathname !== '/admin/login') {
+      router.replace('/admin/login');
+    }
+  }, [user, isUserLoading, router, pathname]);
+
+  // While checking for user, you can show a loader, or null.
+  if (isUserLoading && pathname !== '/admin/login') {
+    return <div className="flex h-screen items-center justify-center">Loading Admin Panel...</div>;
+  }
+  
+  // If user is not logged in and we are not on the login page, return null to prevent rendering children.
+  if (!user && pathname !== '/admin/login') {
+      return null;
+  }
+  
+  // If we are on the login page, render only the children (the login page itself)
+  if (pathname === '/admin/login') {
+      return <>{children}</>;
+  }
+
+
   return (
     <div className="grid min-h-screen w-full lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 lg:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
-          <div className="flex h-16 items-center border-b px-6">
+          <div className="flex h-[60px] items-center border-b px-6">
             <Logo />
           </div>
           <div className="flex-1 overflow-auto py-2">
@@ -74,7 +99,7 @@ export default function AdminLayout({
         </div>
       </div>
       <div className="flex flex-col">
-        <header className="flex h-16 items-center gap-4 border-b bg-muted/40 px-6">
+        <header className="flex h-[60px] items-center gap-4 border-b bg-muted/40 px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -87,7 +112,7 @@ export default function AdminLayout({
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col p-0">
-               <SheetHeader className="border-b px-6 flex h-16 items-center">
+               <SheetHeader className="border-b px-6 flex h-[60px] items-center">
                  <Logo />
                  <SheetTitle className="sr-only">Admin Menu</SheetTitle>
                </SheetHeader>

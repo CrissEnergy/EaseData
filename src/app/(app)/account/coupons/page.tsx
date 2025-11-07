@@ -16,11 +16,27 @@ export default function CouponsPage() {
   const { toast } = useToast();
 
   const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    toast({
-        title: "Code Copied!",
-        description: `Coupon code "${code}" has been copied to your clipboard.`,
-    })
+    if (!navigator.clipboard) {
+      toast({
+        variant: "destructive",
+        title: "Copy Failed",
+        description: "Clipboard access is not available in your browser. Please copy manually.",
+      });
+      return;
+    }
+
+    navigator.clipboard.writeText(code).then(() => {
+      toast({
+          title: "Code Copied!",
+          description: `Coupon code "${code}" has been copied to your clipboard.`,
+      })
+    }).catch(err => {
+       toast({
+        variant: "destructive",
+        title: "Copy Failed",
+        description: "Could not copy to clipboard. Please try again or copy manually.",
+      });
+    });
   }
 
   return (

@@ -81,7 +81,7 @@ export default function AdminBundlesPage() {
   }
 
   const handleSubmit = () => {
-    if (!firestore || !provider || !packageName || !dataAmount || !validityPeriod || !price) {
+    if (!firestore || !bundlesCollection || !provider || !packageName || !dataAmount || !validityPeriod || !price) {
       toast({ variant: 'destructive', title: 'Missing Fields', description: 'Please fill out all fields.' });
       return;
     }
@@ -98,7 +98,6 @@ export default function AdminBundlesPage() {
       updateDocumentNonBlocking(doc(firestore, 'mobileBundles', isEditing.id), bundleData);
       toast({ title: 'Bundle Updated', description: `The ${packageName} bundle has been updated.`});
     } else {
-      if (!bundlesCollection) return;
       addDocumentNonBlocking(bundlesCollection, bundleData);
       toast({ title: 'Bundle Added', description: `The ${packageName} bundle has been added.`});
     }

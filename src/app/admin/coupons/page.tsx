@@ -55,7 +55,7 @@ export default function AdminCouponsPage() {
   const [newCouponType, setNewCouponType] = useState<'fixed' | 'percentage'>('fixed');
 
   const handleAddCoupon = () => {
-    if (!firestore || !newCouponCode || !newCouponValue) {
+    if (!firestore || !couponsCollection || !newCouponCode || !newCouponValue) {
         toast({
             variant: 'destructive',
             title: 'Missing Fields',
@@ -71,7 +71,7 @@ export default function AdminCouponsPage() {
         description: newCouponType === 'fixed' ? `GH₵${newCouponValue} off` : `${newCouponValue}% off`
     };
 
-    addDocumentNonBlocking(collection(firestore, 'coupons'), newCoupon);
+    addDocumentNonBlocking(couponsCollection, newCoupon);
 
     toast({
         title: 'Coupon Created',
