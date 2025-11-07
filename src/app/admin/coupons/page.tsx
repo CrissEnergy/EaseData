@@ -95,7 +95,7 @@ export default function AdminCouponsPage() {
             <CardHeader>
             <CardTitle>Create Coupon</CardTitle>
             <CardDescription>
-                Generate a new coupon for your customers.
+                Generate a new discount code for your customers. You can choose between a fixed amount or a percentage discount.
             </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
@@ -132,7 +132,7 @@ export default function AdminCouponsPage() {
             <CardHeader>
                 <CardTitle>Existing Coupons</CardTitle>
                 <CardDescription>
-                    A list of all currently active coupons.
+                    A list of all currently active coupons. You can delete coupons that are no longer valid.
                 </CardDescription>
             </CardHeader>
             <CardContent>

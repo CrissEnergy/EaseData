@@ -98,7 +98,7 @@ export default function AdminBundlesPage() {
         <Card>
           <CardHeader>
             <CardTitle>{isEditing ? 'Edit Bundle' : 'Add New Bundle'}</CardTitle>
-            <CardDescription>{isEditing ? 'Update the details for this bundle.' : 'Create a new mobile data bundle.'}</CardDescription>
+            <CardDescription>{isEditing ? 'Update the details for this mobile data bundle.' : 'Fill out the form below to create a new mobile data bundle that customers can purchase.'}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
@@ -145,7 +145,7 @@ export default function AdminBundlesPage() {
         <Card>
           <CardHeader>
             <CardTitle>Manage Data Bundles</CardTitle>
-            <CardDescription>View, edit, or delete existing data bundles.</CardDescription>
+            <CardDescription>View, edit, or delete existing mobile data bundles available for purchase.</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>

@@ -13,13 +13,14 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/context/cart-context';
 import { BackButton } from '@/components/back-button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Review, Product } from '@/lib/types';
 import { useDoc, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc, query, where, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 
 const StarRating = ({ rating, setRating, interactive = false }: { rating: number; setRating?: (rating: number) => void; interactive?: boolean; }) => {
@@ -42,6 +43,7 @@ export default function ProductDetailPage() {
   const params = useParams();
   const { addToCart } = useCart();
   const firestore = useFirestore();
+  const { toast } = useToast();
   
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
@@ -54,11 +56,11 @@ export default function ProductDetailPage() {
   const relatedQuery = useMemoFirebase(() => {
     if (!firestore || !product) return null;
     const productsCollection = collection(firestore, 'products');
-    return query(productsCollection, where('category', '==', product.category));
-  }, [firestore, product]);
+    return query(productsCollection, where('category', '==', product.category), where('__name__', '!=', productId));
+  }, [firestore, product, productId]);
 
   const { data: relatedProductsData } = useCollection<Product>(relatedQuery);
-  const relatedProducts = relatedProductsData?.filter(p => p.id !== productId).slice(0, 3) || [];
+  const relatedProducts = relatedProductsData?.slice(0, 3) || [];
 
 
   if (isLoading) {
@@ -89,7 +91,7 @@ export default function ProductDetailPage() {
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (product && productDocRef && reviewerName && reviewComment) {
-        const newReview = {
+        const newReview: Review = {
             id: `review-${Date.now()}`,
             author: reviewerName,
             rating: reviewRating,
@@ -100,6 +102,11 @@ export default function ProductDetailPage() {
 
         const updatedReviews = [...(product.reviews || []), newReview];
         updateDocumentNonBlocking(productDocRef, { reviews: updatedReviews });
+        
+        toast({
+            title: "Review Submitted!",
+            description: "Thank you for your feedback. Your review has been successfully submitted.",
+        });
 
         setReviewerName('');
         setReviewComment('');
@@ -185,13 +192,16 @@ export default function ProductDetailPage() {
                         </Card>
                     ))
                 ) : (
-                    <p className="text-muted-foreground text-center col-span-full">No reviews yet. Be the first to write one!</p>
+                    <Card className="glass-card lg:col-span-2 flex items-center justify-center h-48">
+                        <p className="text-muted-foreground text-center">No reviews yet. Be the first to write one!</p>
+                    </Card>
                 )}
             </div>
             <div className="lg:col-span-1">
                 <Card className="glass-card sticky top-24">
                     <CardHeader>
                         <CardTitle>Write a Review</CardTitle>
+                        <CardDescription>Share your thoughts about this product with other customers.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleReviewSubmit} className="space-y-4">
@@ -205,7 +215,7 @@ export default function ProductDetailPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="reviewComment">Your Comment</Label>
-                                <Textarea id="reviewComment" placeholder="What did you think of the product?" value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} required />
+                                <Textarea id="reviewComment" placeholder="What did you like or dislike about the product?" value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} required />
                             </div>
                             <Button type="submit" className="w-full">Submit Review</Button>
                         </form>
