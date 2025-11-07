@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
-import { useDoc, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useDoc, useFirestore, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 
@@ -37,12 +37,12 @@ export default function EditProductPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const productId = params.id as string;
-  const productDocRef = doc(firestore, 'products', productId);
+  const productDocRef = useMemoFirebase(() => firestore ? doc(firestore, 'products', productId) : null, [firestore, productId]);
   const { data: product, isLoading } = useDoc<Product>(productDocRef);
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [stock, setStock] = useState('');
+  const [inventory, setInventory] = useState('');
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState('');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export default function EditProductPage() {
     if (product) {
       setName(product.name);
       setDescription(product.description);
-      setStock(product.inventory.toString());
+      setInventory(product.inventory.toString());
       setPrice(product.price.toString());
       setCategory(product.category);
       setImagePreview(product.imageUrl);
@@ -59,7 +59,7 @@ export default function EditProductPage() {
   }, [product]);
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8"><p>Loading...</p></div>;
   }
   
   if (!product && !isLoading) {
@@ -86,7 +86,7 @@ export default function EditProductPage() {
   };
 
   const handleSaveProduct = () => {
-    if (!product || !name || !price || !stock || !category) {
+    if (!productDocRef ||!name || !price || !inventory || !category) {
       toast({
         variant: 'destructive',
         title: 'Missing Fields',
@@ -101,7 +101,7 @@ export default function EditProductPage() {
       price: parseFloat(price),
       category,
       imageUrl: imagePreview || "https://picsum.photos/seed/placeholder/600/600",
-      inventory: parseInt(stock, 10),
+      inventory: parseInt(inventory, 10),
     };
     
     updateDocumentNonBlocking(productDocRef, updatedProductData);
@@ -175,8 +175,8 @@ export default function EditProductPage() {
                     <Input
                       id="stock"
                       type="number"
-                      value={stock}
-                      onChange={(e) => setStock(e.target.value)}
+                      value={inventory}
+                      onChange={(e) => setInventory(e.target.value)}
                      />
                   </div>
                   <div className="grid gap-3 col-span-2">

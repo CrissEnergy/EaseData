@@ -14,7 +14,7 @@ import {
 import { Search } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, where, orderBy, QueryConstraint } from 'firebase/firestore';
 
 
 export default function ProductsPage() {
@@ -23,50 +23,46 @@ export default function ProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   
-  const productsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
-  const { data: allProducts, isLoading } = useCollection<Product>(productsCollection);
+  const { data: allProducts, isLoading: isLoadingCategories } = useCollection<Product>(useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]));
 
-  const filteredAndSortedProducts = useMemo(() => {
-    if (!allProducts) return [];
-    
-    let products: Product[] = [...allProducts];
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
 
-    // Filter by search term
-    if (searchTerm) {
-      products = products.filter(product =>
-        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
+    const constraints: QueryConstraint[] = [];
 
-    // Filter by category
+    // Category filter
     if (selectedCategory !== 'all') {
-      products = products.filter(product => product.category === selectedCategory);
+      constraints.push(where('category', '==', selectedCategory));
     }
 
-    // Sort products
+    // Sorting
     switch (sortBy) {
       case 'price-asc':
-        products.sort((a, b) => a.price - b.price);
+        constraints.push(orderBy('price', 'asc'));
         break;
       case 'price-desc':
-        products.sort((a, b) => b.price - a.price);
-        break;
-      case 'newest':
-        // Firestore documents don't have a reliable auto-incrementing ID.
-        // For "newest", you'd typically sort by a timestamp field.
-        // Assuming no timestamp, we'll sort by name as a fallback.
-        products.sort((a, b) => a.name.localeCompare(b.name));
+        constraints.push(orderBy('price', 'desc'));
         break;
       case 'featured':
       default:
-        // Default order from firestore is fine, or sort by featured status
-        products.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+         constraints.push(orderBy('featured', 'desc'));
         break;
     }
+    
+    return query(collection(firestore, 'products'), ...constraints);
+  }, [firestore, selectedCategory, sortBy]);
 
-    return products;
-  }, [searchTerm, selectedCategory, sortBy, allProducts]);
+  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
+  const filteredProducts = useMemo(() => {
+    if (!products) return [];
+    if (!searchTerm) return products;
+
+    return products.filter(product =>
+        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [products, searchTerm]);
 
   const categories = useMemo(() => {
     if (!allProducts) return [];
@@ -95,7 +91,7 @@ export default function ProductsPage() {
           />
         </div>
         <div className="flex gap-4">
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory} disabled={isLoadingCategories}>
             <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Filter by category" />
             </SelectTrigger>
@@ -126,8 +122,8 @@ export default function ProductsPage() {
             <div className="col-span-full text-center py-20">
                 <p>Loading products...</p>
             </div>
-        ) : filteredAndSortedProducts.length > 0 ? (
-          filteredAndSortedProducts.map((product, i) => (
+        ) : filteredProducts.length > 0 ? (
+          filteredProducts.map((product, i) => (
             <div key={product.id} className="animate-in fade-in slide-in-from-bottom-10" style={{ animationDelay: `${i * 50}ms`, animationFillMode: 'backwards' }}>
               <ProductCard product={product} />
             </div>

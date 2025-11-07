@@ -46,7 +46,6 @@ interface CartContextType {
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
   deleteOrder: (orderId: string) => void;
   getOrdersForCurrentUser: () => Order[];
-  addReview: (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => void;
   transactions: Transaction[];
   addTransaction: (transaction: Omit<Transaction, 'id' | 'date'>) => void;
   deleteTransaction: (transactionId: string) => void;
@@ -126,27 +125,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setCustomers(prev => prev.filter(c => c.id !== customerId));
   }
   
-  const addReview = (productId: string, review: Omit<Review, 'id' | 'date' | 'avatarUrl'>) => {
-    if (!firestore) return;
-    const productDocRef = doc(firestore, 'products', productId);
-    const newReview = { 
-      ...review,
-      id: `review-${Date.now()}`,
-      date: new Date().toISOString(),
-      avatarUrl: `https://i.pravatar.cc/150?u=${review.author}`
-    };
-
-    // This is not a safe way to update reviews in a real app.
-    // It's a placeholder for a more robust solution using a subcollection or a transaction.
-    // For now, we'll just show a toast.
-    console.log("Adding review for product:", productId, newReview);
-    
-    toast({
-      title: "Review Submitted",
-      description: "Thank you for your feedback!",
-    });
-  };
-
   const addToCart = (product: Product, quantity: number = 1) => {
     setCartItems(prevItems => {
       const existingItem = prevItems.find(item => item.product.id === product.id);
@@ -305,12 +283,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const getOrdersForCurrentUser = () => {
     return orders.filter(o => o.email === MOCK_USER_ID);
-  }
+  };
 
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, addReview, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle, customers, deleteCustomer }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle, customers, deleteCustomer }}>
       {children}
     </CartContext.Provider>
   );

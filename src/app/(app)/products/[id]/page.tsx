@@ -18,8 +18,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Review, Product } from '@/lib/types';
-import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, query, where } from 'firebase/firestore';
+import { useDoc, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { collection, doc, query, where, serverTimestamp } from 'firebase/firestore';
 
 
 const StarRating = ({ rating, setRating, interactive = false }: { rating: number; setRating?: (rating: number) => void; interactive?: boolean; }) => {
@@ -40,7 +40,7 @@ const StarRating = ({ rating, setRating, interactive = false }: { rating: number
 export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const params = useParams();
-  const { addToCart, addReview } = useCart();
+  const { addToCart } = useCart();
   const firestore = useFirestore();
   
   const [reviewRating, setReviewRating] = useState(5);
@@ -62,7 +62,7 @@ export default function ProductDetailPage() {
 
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <div className="container mx-auto max-w-6xl py-12 px-4 text-center">Loading...</div>;
   }
 
   if (!product) {
@@ -75,7 +75,7 @@ export default function ProductDetailPage() {
 
 
   const updateQuantity = (newQuantity: number) => {
-    if (newQuantity >= 1 && newQuantity <= product.inventory) {
+    if (product && newQuantity >= 1 && newQuantity <= product.inventory) {
       setQuantity(newQuantity);
     }
   };
@@ -88,8 +88,19 @@ export default function ProductDetailPage() {
   
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (reviewerName && reviewComment) {
-        addReview(productId, { author: reviewerName, rating: reviewRating, comment: reviewComment });
+    if (product && productDocRef && reviewerName && reviewComment) {
+        const newReview = {
+            id: `review-${Date.now()}`,
+            author: reviewerName,
+            rating: reviewRating,
+            comment: reviewComment,
+            date: new Date().toISOString(),
+            avatarUrl: `https://i.pravatar.cc/150?u=${reviewerName}`
+        };
+
+        const updatedReviews = [...(product.reviews || []), newReview];
+        updateDocumentNonBlocking(productDocRef, { reviews: updatedReviews });
+
         setReviewerName('');
         setReviewComment('');
         setReviewRating(5);
@@ -138,9 +149,9 @@ export default function ProductDetailPage() {
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            <Button size="lg" className="w-full sm:w-auto flex-1" onClick={handleAddToCart}>
+            <Button size="lg" className="w-full sm:w-auto flex-1" onClick={handleAddToCart} disabled={product.inventory === 0}>
               <ShoppingCart className="mr-2 h-5 w-5" />
-              Add to Cart
+              {product.inventory > 0 ? 'Add to Cart' : 'Out of Stock'}
             </Button>
           </div>
            <p className="text-sm text-muted-foreground mt-4">{product.inventory > 0 ? `In Stock: ${product.inventory} available` : "Out of Stock"}</p>
