@@ -17,6 +17,7 @@ export default function SignupPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -44,6 +45,7 @@ export default function SignupPage() {
             userId: user.uid,
             fullName: name,
             email: user.email,
+            phone: phone,
           }, { merge: true });
 
           // Create user wallet in Firestore
@@ -90,6 +92,10 @@ export default function SignupPage() {
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
+           <div className="grid gap-2">
+            <Label htmlFor="phone">Phone Number</Label>
+            <Input id="phone" type="tel" placeholder="+233 12 345 6789" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
             <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -108,5 +114,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
-    
