@@ -37,21 +37,29 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { MoreHorizontal, Trash2, Users } from "lucide-react"
-import { useCart } from "@/context/cart-context";
 import { useToast } from "@/hooks/use-toast";
-import type { Customer } from "@/lib/types";
+import type { UserProfile } from "@/lib/types";
+import { useCollection, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 
 export default function AdminCustomersPage() {
-  const { customers, deleteCustomer } = useCart();
+  const firestore = useFirestore();
+  const customersCollection = useMemoFirebase(() => firestore ? collection(firestore, 'userProfiles') : null, [firestore]);
+  const { data: customers, isLoading } = useCollection<UserProfile>(customersCollection);
   const { toast } = useToast();
 
   const handleDeleteCustomer = (customerId: string, customerName: string) => {
-    deleteCustomer(customerId);
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, 'userProfiles', customerId));
     toast({
         title: 'Customer Deleted',
         description: `Customer "${customerName}" has been successfully deleted.`,
         variant: 'destructive'
     })
+  }
+
+  if (isLoading) {
+      return <div>Loading customers...</div>;
   }
 
   return (
@@ -64,7 +72,7 @@ export default function AdminCustomersPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-            <div className="text-2xl font-bold">{customers.length}</div>
+            <div className="text-2xl font-bold">{customers?.length || 0}</div>
             <p className="text-xs text-muted-foreground">
             Total number of registered users.
             </p>
@@ -86,24 +94,18 @@ export default function AdminCustomersPage() {
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead className="hidden sm:table-cell">Phone</TableHead>
-              <TableHead className="hidden sm:table-cell">
-                Sign-up Date
-              </TableHead>
                <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {customers.map(customer => (
+            {customers?.map(customer => (
             <TableRow key={customer.id}>
-              <TableCell className="font-medium">{customer.name}</TableCell>
+              <TableCell className="font-medium">{customer.fullName}</TableCell>
               <TableCell>{customer.email}</TableCell>
               <TableCell className="hidden sm:table-cell">
                 {customer.phone}
-              </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                {new Date(customer.signupDate).toLocaleDateString()}
               </TableCell>
                <TableCell>
                 <AlertDialog>
@@ -133,12 +135,12 @@ export default function AdminCustomersPage() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the customer <strong>{customer.name}</strong> and all their data.
+                        This action cannot be undone. This will permanently delete the customer <strong>{customer.fullName}</strong> and all their data.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDeleteCustomer(customer.id, customer.name)}>
+                        <AlertDialogAction onClick={() => handleDeleteCustomer(customer.id, customer.fullName)}>
                         Delete
                         </AlertDialogAction>
                     </AlertDialogFooter>

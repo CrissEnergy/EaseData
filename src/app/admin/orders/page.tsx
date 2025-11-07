@@ -37,29 +37,36 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontal, File, Package, Wifi, Trash2, ChevronDown } from "lucide-react"
-import { useCart } from "@/context/cart-context";
+import { MoreHorizontal, File, Trash2, ChevronDown } from "lucide-react"
 import { useToast } from "@/hooks/use-toast";
 import { CSVLink } from "react-csv";
 import type { Order } from "@/lib/types";
+import { useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { collectionGroup, query, doc } from "firebase/firestore";
+import { format } from "date-fns";
 
 export default function AdminOrdersPage() {
-  const { orders, updateOrderStatus, deleteOrder } = useCart();
+  const firestore = useFirestore();
+  const ordersQuery = useMemoFirebase(() => firestore ? query(collectionGroup(firestore, 'orders')) : null, [firestore]);
+  const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
+
   const { toast } = useToast();
 
-  const handleStatusChange = (orderId: string, status: "Shipped" | "Cancelled") => {
-    updateOrderStatus(orderId, status);
+  const handleStatusChange = (order: Order, status: "Shipped" | "Cancelled") => {
+    if (!firestore) return;
+    updateDocumentNonBlocking(doc(firestore, 'users', order.userId, 'orders', order.id), { status });
     toast({
       title: "Order Updated",
-      description: `Order ${orderId} has been marked as ${status}.`
+      description: `Order ${order.order} has been marked as ${status}.`
     });
   }
 
-  const handleDeleteOrder = (orderId: string) => {
-    deleteOrder(orderId);
+  const handleDeleteOrder = (order: Order) => {
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, 'users', order.userId, 'orders', order.id));
     toast({
         title: 'Order Deleted',
-        description: `Order ${orderId} has been successfully deleted.`,
+        description: `Order ${order.order} has been successfully deleted.`,
         variant: 'destructive'
     })
   }
@@ -77,12 +84,17 @@ export default function AdminOrdersPage() {
     { label: "Products", key: "products" },
   ];
 
-  const csvData = orders.map(o => ({
+  const csvData = orders ? orders.map(o => ({
     ...o,
+    date: o.date ? format(new Date(o.date), "MMMM d, yyyy") : 'N/A',
     total: o.total.toFixed(2),
     type: o.type ?? 'Product',
     products: (o.products || []).map(p => `${p.name} (x${p.quantity})`).join(', '),
-  }));
+  })) : [];
+
+  if (isLoading) {
+      return <div>Loading orders...</div>
+  }
 
   return (
      <Card>
@@ -135,8 +147,8 @@ export default function AdminOrdersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orders.map(order => (
-            <TableRow key={order.order}>
+            {orders?.map(order => (
+            <TableRow key={order.id}>
               <TableCell className="font-medium">{order.order}</TableCell>
               <TableCell>
                  <div className="font-medium">{order.customer}</div>
@@ -161,7 +173,7 @@ export default function AdminOrdersPage() {
                 </Badge>
               </TableCell>
               <TableCell className="hidden md:table-cell">
-                {order.date}
+                {order.date ? format(new Date(order.date), "MMMM d, yyyy") : 'N/A'}
               </TableCell>
               <TableCell className="text-right">GH₵{order.total.toFixed(2)}</TableCell>
                <TableCell>
@@ -182,10 +194,10 @@ export default function AdminOrdersPage() {
                       <DropdownMenuItem>View Details</DropdownMenuItem>
                        {order.type === 'Product' && (
                         <>
-                          <DropdownMenuItem onClick={() => handleStatusChange(order.order, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered' || order.status === 'Cancelled'}>
+                          <DropdownMenuItem onClick={() => handleStatusChange(order, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered' || order.status === 'Cancelled'}>
                             Mark as Shipped
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive" onClick={() => handleStatusChange(order.order, 'Cancelled')} disabled={order.status === 'Cancelled' || order.status === 'Delivered'}>
+                          <DropdownMenuItem className="text-destructive" onClick={() => handleStatusChange(order, 'Cancelled')} disabled={order.status === 'Cancelled' || order.status === 'Delivered'}>
                             Cancel Order
                           </DropdownMenuItem>
                         </>
@@ -208,7 +220,7 @@ export default function AdminOrdersPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDeleteOrder(order.order)}>
+                        <AlertDialogAction onClick={() => handleDeleteOrder(order)}>
                         Delete
                         </AlertDialogAction>
                     </AlertDialogFooter>

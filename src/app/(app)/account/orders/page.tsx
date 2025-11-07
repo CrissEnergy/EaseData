@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Package, FileText } from "lucide-react";
 import Link from 'next/link';
 import { BackButton } from '@/components/back-button';
-import { useCart } from "@/context/cart-context";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
+import { collection, query, where, orderBy } from "firebase/firestore";
+import type { Order } from "@/lib/types";
+import { format } from "date-fns";
 
 const statusColors: { [key: string]: string } = {
   Shipped: "bg-blue-500/20 text-blue-400 border-blue-500/30",
@@ -18,8 +22,18 @@ const statusColors: { [key: string]: string } = {
 
 
 export default function OrderHistoryPage() {
-  const { getOrdersForCurrentUser } = useCart();
-  const userOrders = getOrdersForCurrentUser();
+  const firestore = useFirestore();
+  const { user } = useUser();
+  
+  const ordersQuery = useMemoFirebase(() => {
+      if (!firestore || !user) return null;
+      return query(
+          collection(firestore, 'users', user.uid, 'orders'),
+          orderBy('date', 'desc')
+      );
+  }, [firestore, user]);
+
+  const { data: userOrders, isLoading } = useCollection<Order>(ordersQuery);
 
   return (
     <div className="container mx-auto max-w-4xl py-12 px-4">
@@ -32,15 +46,17 @@ export default function OrderHistoryPage() {
       </div>
 
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-10 duration-500">
-        {userOrders.length > 0 ? userOrders.map((order, i) => (
-          <Card key={order.order} className="glass-card" style={{ animationDelay: `${i * 100}ms`}}>
+        {isLoading ? (
+            <p>Loading orders...</p>
+        ) : userOrders && userOrders.length > 0 ? userOrders.map((order, i) => (
+          <Card key={order.id} className="glass-card" style={{ animationDelay: `${i * 100}ms`}}>
             <CardHeader className="flex flex-row justify-between items-start">
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-primary" />
                   <span>Order {order.order}</span>
                 </CardTitle>
-                <CardDescription>Placed on {order.date}</CardDescription>
+                <CardDescription>Placed on {order.date ? format(new Date(order.date), "MMMM d, yyyy") : 'Date not available'}</CardDescription>
               </div>
                <Badge variant="outline" className={`font-semibold ${statusColors[order.status]}`}>{order.status}</Badge>
             </CardHeader>
@@ -51,7 +67,7 @@ export default function OrderHistoryPage() {
                   <p className="text-sm text-muted-foreground">{order.items} item(s)</p>
                   <p className="text-xl font-bold">GH₵{order.total.toFixed(2)}</p>
                 </div>
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" disabled>
                   <Link href={`/account/orders/${order.order}`}>
                     <FileText className="mr-2 h-4 w-4" />
                     View Details

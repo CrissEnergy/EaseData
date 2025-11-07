@@ -1,4 +1,5 @@
 
+
 export type Product = {
   id: string;
   name: string;
@@ -36,20 +37,23 @@ export type CartItem = {
 };
 
 export type Order = {
+  id: string;
   order: string;
   customer: string;
+  userId: string;
   email: string;
   phone: string;
   date: string;
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
   total: number;
   items: number;
-  products: { name: string; quantity: number }[];
+  products: { id: string; name: string; quantity: number }[];
   type?: 'Product' | 'Bundle';
 };
 
 export type Transaction = {
   id: string;
+  userId: string;
   type: 'Purchase' | 'Deposit' | 'Data Bundle Purchase';
   description: string;
   amount: number;
@@ -70,4 +74,12 @@ export type Customer = {
   email: string;
   phone: string;
   signupDate: string;
+}
+
+export type UserProfile = {
+    id: string;
+    fullName: string;
+    email: string;
+    phone?: string;
+    avatarUrl?: string;
 }

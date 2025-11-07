@@ -1,11 +1,58 @@
+
+'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { useState } from "react";
+import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+import { doc } from "firebase/firestore";
 
 export default function SignupPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const handleSignup = () => {
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        // Update profile
+        updateProfile(user, { displayName: name }).then(() => {
+          // Create user profile in Firestore
+          const userProfileRef = doc(firestore, 'userProfiles', user.uid);
+          setDocumentNonBlocking(userProfileRef, {
+            id: user.uid,
+            userId: user.uid,
+            fullName: name,
+            email: user.email,
+          }, { merge: true });
+
+          toast({
+            title: "Account Created",
+            description: "You have been successfully signed up!",
+          });
+          router.push('/');
+        });
+      })
+      .catch((error) => {
+        toast({
+          variant: "destructive",
+          title: "Signup Failed",
+          description: error.message,
+        });
+      });
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-royal-indigo via-purple-900 to-warm-coral p-4">
       <Card className="w-full max-w-sm glass-card animate-in fade-in zoom-in-95">
@@ -19,19 +66,19 @@ export default function SignupPage() {
         <CardContent className="grid gap-4">
            <div className="grid gap-2">
             <Label htmlFor="name">Full Name</Label>
-            <Input id="name" placeholder="Akwasi Owusu" required />
+            <Input id="name" placeholder="Akwasi Owusu" required value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" required />
+            <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
+            <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full">Create Account</Button>
+          <Button className="w-full" onClick={handleSignup}>Create Account</Button>
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link href="/login" className="underline font-medium text-primary hover:text-primary/80">

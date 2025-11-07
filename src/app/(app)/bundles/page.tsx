@@ -1,6 +1,6 @@
+
 'use client';
 
-import { mockDataBundles } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,6 +19,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useState } from "react";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 
 const ProviderIcon = ({ provider }: { provider: string }) => {
   // In a real app, you'd use actual logos.
@@ -35,6 +37,10 @@ const ProviderIcon = ({ provider }: { provider: string }) => {
 };
 
 export default function BundlesPage() {
+  const firestore = useFirestore();
+  const bundlesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'mobileBundles') : null, [firestore]);
+  const { data: mockDataBundles, isLoading } = useCollection<DataBundle>(bundlesCollection);
+  
   const providers = ["MTN", "Telecel", "AirtelTigo"];
   const { purchaseDataBundle } = useCart();
   const [selectedBundle, setSelectedBundle] = useState<DataBundle | null>(null);
@@ -64,17 +70,18 @@ export default function BundlesPage() {
             <TabsTrigger key={p} value={p} className="py-2 data-[state=active]:bg-background/80">{p}</TabsTrigger>
           ))}
         </TabsList>
+        {isLoading && <p>Loading bundles...</p>}
         {providers.map(provider => (
           <TabsContent key={provider} value={provider}>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {mockDataBundles.filter(b => b.provider === provider).map((bundle, i) => (
+              {mockDataBundles?.filter(b => b.provider === provider).map((bundle, i) => (
                 <Card key={bundle.id} className="glass-card flex flex-col animate-in fade-in zoom-in-95" style={{ animationDelay: `${i * 50}ms`}}>
                   <CardHeader>
                     <div className="flex justify-between items-start">
                        <CardTitle>{bundle.packageName}</CardTitle>
                        <ProviderIcon provider={bundle.provider} />
                     </div>
-                    <CardDescription>{bundle.data} valid for {bundle.validity}</CardDescription>
+                    <CardDescription>{bundle.dataAmount} valid for {bundle.validityPeriod}</CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1 flex flex-col justify-end">
                     <p className="text-3xl font-bold text-primary">GH₵{bundle.price.toFixed(2)}</p>

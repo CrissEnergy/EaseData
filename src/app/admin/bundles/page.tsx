@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useCart } from '@/context/cart-context';
 import type { DataBundle } from '@/lib/types';
 import {
     AlertDialog,
@@ -34,11 +33,15 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontal, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function AdminBundlesPage() {
-  const { dataBundles, addBundle, updateBundle, deleteBundle } = useCart();
+  const firestore = useFirestore();
+  const bundlesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'mobileBundles') : null, [firestore]);
+  const { data: dataBundles, isLoading } = useCollection<DataBundle>(bundlesCollection);
   const { toast } = useToast();
   
   const [isEditing, setIsEditing] = useState<DataBundle | null>(null);
@@ -66,9 +69,19 @@ export default function AdminBundlesPage() {
     setValidity(bundle.validity);
     setPrice(bundle.price.toString());
   }
+  
+  const deleteBundle = (bundleId: string) => {
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, 'mobileBundles', bundleId));
+    toast({
+        title: 'Bundle Deleted',
+        description: 'The data bundle has been deleted.',
+        variant: 'destructive'
+    })
+  }
 
   const handleSubmit = () => {
-    if (!provider || !packageName || !data || !validity || !price) {
+    if (!firestore || !provider || !packageName || !data || !validity || !price) {
       toast({ variant: 'destructive', title: 'Missing Fields', description: 'Please fill out all fields.' });
       return;
     }
@@ -76,21 +89,25 @@ export default function AdminBundlesPage() {
     const bundleData = {
       provider,
       packageName,
-      data,
-      validity,
+      dataAmount: data,
+      validityPeriod: validity,
       price: parseFloat(price),
     };
 
     if (isEditing) {
-      updateBundle(isEditing.id, { ...isEditing, ...bundleData });
+      updateDocumentNonBlocking(doc(firestore, 'mobileBundles', isEditing.id), bundleData);
       toast({ title: 'Bundle Updated', description: `The ${packageName} bundle has been updated.`});
     } else {
-      addBundle({ ...bundleData });
+      addDocumentNonBlocking(collection(firestore, 'mobileBundles'), bundleData);
       toast({ title: 'Bundle Added', description: `The ${packageName} bundle has been added.`});
     }
     
     resetForm();
   };
+  
+  if (isLoading) {
+      return <div>Loading bundles...</div>
+  }
 
   return (
     <div className="grid gap-8 md:grid-cols-3">
@@ -160,7 +177,7 @@ export default function AdminBundlesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {dataBundles.map(bundle => (
+                {dataBundles?.map(bundle => (
                   <TableRow key={bundle.id}>
                     <TableCell>{bundle.provider}</TableCell>
                     <TableCell>{bundle.packageName}</TableCell>

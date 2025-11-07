@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useCart } from '@/context/cart-context';
 import type { Coupon } from '@/lib/types';
 import { MoreHorizontal, Trash2 } from 'lucide-react';
 import {
@@ -42,9 +41,13 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function AdminCouponsPage() {
-  const { coupons, addCoupon, deleteCoupon } = useCart();
+  const firestore = useFirestore();
+  const couponsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'coupons') : null, [firestore]);
+  const { data: coupons, isLoading } = useCollection<Coupon>(couponsCollection);
   const { toast } = useToast();
   
   const [newCouponCode, setNewCouponCode] = useState('');
@@ -52,7 +55,7 @@ export default function AdminCouponsPage() {
   const [newCouponType, setNewCouponType] = useState<'fixed' | 'percentage'>('fixed');
 
   const handleAddCoupon = () => {
-    if (!newCouponCode || !newCouponValue) {
+    if (!firestore || !newCouponCode || !newCouponValue) {
         toast({
             variant: 'destructive',
             title: 'Missing Fields',
@@ -61,14 +64,14 @@ export default function AdminCouponsPage() {
         return;
     }
 
-    const newCoupon: Omit<Coupon, 'id'> = {
+    const newCoupon = {
         code: newCouponCode,
-        type: newCouponType,
-        value: parseFloat(newCouponValue),
+        discountType: newCouponType,
+        discountAmount: parseFloat(newCouponValue),
         description: newCouponType === 'fixed' ? `GH₵${newCouponValue} off` : `${newCouponValue}% off`
     };
 
-    addCoupon(newCoupon);
+    addDocumentNonBlocking(collection(firestore, 'coupons'), newCoupon);
 
     toast({
         title: 'Coupon Created',
@@ -80,13 +83,17 @@ export default function AdminCouponsPage() {
   };
 
   const handleDeleteCoupon = (couponId: string, couponCode: string) => {
-    deleteCoupon(couponId);
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, 'coupons', couponId));
     toast({
         title: 'Coupon Deleted',
         description: `Coupon "${couponCode}" has been deleted.`,
     });
   };
 
+  if (isLoading) {
+    return <div>Loading coupons...</div>;
+  }
 
   return (
     <div className="grid gap-8 md:grid-cols-3">
@@ -146,7 +153,7 @@ export default function AdminCouponsPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {coupons.map(coupon => (
+                        {coupons?.map(coupon => (
                             <TableRow key={coupon.id}>
                                 <TableCell className="font-mono font-medium">{coupon.code}</TableCell>
                                 <TableCell className="capitalize">{coupon.type}</TableCell>

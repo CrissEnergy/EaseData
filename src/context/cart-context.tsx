@@ -2,30 +2,12 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Order, Transaction, DataBundle, Review, Coupon, Customer } from '@/lib/types';
+import type { Product, Order, Transaction, DataBundle, Coupon, Customer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { mockAdminOrders as initialOrders, mockDataBundles as initialDataBundles, mockCustomers as initialCustomers } from '@/lib/data';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
-
-// Mock current user
-const MOCK_USER_ID = "akwasi.owusu@example.com";
-const MOCK_USER_PHONE = "+233 24 123 4567";
-
-const initialTransactions: Transaction[] = [
-  { id: 'txn1', type: 'Purchase' as const, description: 'Order ORD-2024-78921', amount: -165.00, date: '2024-07-15' },
-  { id: 'txn2', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 200.00, date: '2024-07-14' },
-  { id: 'txn3', type: 'Purchase' as const, description: 'Order ORD-2024-78905', amount: -45.00, date: '2024-07-10' },
-  { id: 'txn4', type: 'Purchase' as const, description: 'Order ORD-2024-78853', amount: -310.00, date: '2024-06-28' },
-  { id: 'txn5', type: 'Deposit' as const, description: 'Paystack Deposit', amount: 500.00, date: '2024-06-27' },
-];
-
-const initialCoupons: Coupon[] = [
-    { id: 'coupon1', code: 'SUMMER10', type: 'fixed', value: 10, description: 'GH₵10 off your order' },
-    { id: 'coupon2', code: 'SAVE20', type: 'percentage', value: 20, description: '20% off your next purchase' },
-];
-
+import { useAuth, useUser } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 export type CartItem = {
   product: Product;
@@ -42,40 +24,18 @@ interface CartContextType {
   walletBalance: number;
   depositFunds: (amount: number) => void;
   payWithWallet: (amount: number, cartItems: CartItem[]) => void;
-  orders: Order[];
-  updateOrderStatus: (orderId: string, status: Order['status']) => void;
-  deleteOrder: (orderId: string) => void;
-  getOrdersForCurrentUser: () => Order[];
-  transactions: Transaction[];
-  addTransaction: (transaction: Omit<Transaction, 'id' | 'date'>) => void;
-  deleteTransaction: (transactionId: string) => void;
   purchaseDataBundle: (bundle: DataBundle) => void;
-  coupons: Coupon[];
-  addCoupon: (coupon: Omit<Coupon, 'id'>) => void;
-  deleteCoupon: (couponId: string) => void;
-  dataBundles: DataBundle[];
-  addBundle: (bundle: Omit<DataBundle, 'id'>) => void;
-  updateBundle: (bundleId: string, updatedBundle: DataBundle) => void;
-  deleteBundle: (bundleId: string) => void;
-  customers: Customer[];
-  deleteCustomer: (customerId: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(250.75);
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
-  const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
-  const [dataBundles, setDataBundles] = useState<DataBundle[]>(initialDataBundles);
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
-  const firestore = useFirestore();
-
-
   const { toast } = useToast();
+  const firestore = useFirestore();
+  const auth = useAuth();
+  const { user } = useUser();
 
   useEffect(() => {
     try {
@@ -89,41 +49,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  useEffect(() => { localStorage.setItem('cart', JSON.stringify(cartItems));}, [cartItems]);
+  useEffect(() => { localStorage.setItem('cart', JSON.stringify(cartItems)); }, [cartItems]);
   useEffect(() => { localStorage.setItem('walletBalance', JSON.stringify(walletBalance)); }, [walletBalance]);
-
-
-  const addBundle = (bundle: Omit<DataBundle, 'id'>) => {
-    const newBundle = { ...bundle, id: `bundle-${Date.now()}` };
-    setDataBundles(prev => [newBundle, ...prev]);
-  };
-
-  const updateBundle = (bundleId: string, updatedBundle: DataBundle) => {
-    setDataBundles(prev => prev.map(b => b.id === bundleId ? updatedBundle : b));
-  };
-  
-  const deleteBundle = (bundleId: string) => {
-    setDataBundles(prev => prev.filter(b => b.id !== bundleId));
-    toast({
-        title: 'Bundle Deleted',
-        description: 'The data bundle has been deleted.',
-        variant: 'destructive'
-    })
-  };
-
-
-  const addCoupon = (coupon: Omit<Coupon, 'id'>) => {
-    const newCoupon = { ...coupon, id: `coupon-${Date.now()}` };
-    setCoupons(prev => [newCoupon, ...prev]);
-  };
-
-  const deleteCoupon = (couponId: string) => {
-    setCoupons(prev => prev.filter(c => c.id !== couponId));
-  };
-  
-  const deleteCustomer = (customerId: string) => {
-      setCustomers(prev => prev.filter(c => c.id !== customerId));
-  }
   
   const addToCart = (product: Product, quantity: number = 1) => {
     setCartItems(prevItems => {
@@ -186,17 +113,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems([]);
   };
 
-  const addTransaction = (transaction: Omit<Transaction, 'id' | 'date'>) => {
-    const newTransaction = {
-      ...transaction,
-      id: `txn-${Date.now()}`,
-      date: new Date().toISOString().split('T')[0]
-    };
-    setTransactions(prev => [newTransaction, ...prev]);
-  };
-
-  const deleteTransaction = (transactionId: string) => {
-    setTransactions(prev => prev.filter(tx => tx.id !== transactionId));
+  const addTransaction = (transaction: Omit<Transaction, 'id' | 'date' | 'userId'>) => {
+    if (!user) return;
+    const transactionsCollection = collection(firestore, 'users', user.uid, 'transactions');
+    addDocumentNonBlocking(transactionsCollection, {
+        ...transaction,
+        userId: user.uid,
+        date: serverTimestamp()
+    });
   };
 
   const depositFunds = (amount: number) => {
@@ -209,22 +133,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const payWithWallet = (amount: number, cartItems: CartItem[]) => {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Not logged in', description: 'You must be logged in to make a purchase.' });
+        return;
+    }
     setWalletBalance(prevBalance => prevBalance - amount);
     
-    // Create new order
-    const newOrder: Order = {
+    const newOrder = {
       order: `ORD-${Date.now().toString().slice(-6)}`,
-      customer: "Akwasi Owusu",
-      email: MOCK_USER_ID,
-      phone: MOCK_USER_PHONE,
-      date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      customer: user.displayName || user.email || 'Anonymous',
+      userId: user.uid,
+      email: user.email,
+      phone: user.phoneNumber || '',
+      date: serverTimestamp(),
       status: "Pending",
       total: amount,
       items: cartItems.reduce((sum, item) => sum + item.quantity, 0),
-      products: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
+      products: cartItems.map(item => ({ id: item.product.id, name: item.product.name, quantity: item.quantity })),
       type: 'Product',
     };
-    setOrders(prevOrders => [newOrder, ...prevOrders]);
+    
+    const ordersCollection = collection(firestore, 'users', user.uid, 'orders');
+    addDocumentNonBlocking(ordersCollection, newOrder);
 
     addTransaction({
         type: 'Purchase',
@@ -234,6 +164,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const purchaseDataBundle = (bundle: DataBundle) => {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Not logged in', description: 'You must be logged in to purchase a bundle.' });
+        return;
+    }
     if (bundle.price > walletBalance) {
       toast({
         variant: 'destructive',
@@ -245,19 +179,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     
     setWalletBalance(prevBalance => prevBalance - bundle.price);
 
-    const newOrder: Order = {
+    const newOrder = {
       order: `ORD-BUNDLE-${Date.now().toString().slice(-6)}`,
-      customer: "Akwasi Owusu",
-      email: MOCK_USER_ID,
-      phone: MOCK_USER_PHONE,
-      date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      customer: user.displayName || user.email || 'Anonymous',
+      userId: user.uid,
+      email: user.email,
+      phone: user.phoneNumber || '',
+      date: serverTimestamp(),
       status: "Delivered", // Instant delivery for bundles
       total: bundle.price,
       items: 1,
-      products: [{ name: bundle.packageName, quantity: 1 }],
+      products: [{ id: bundle.id, name: bundle.packageName, quantity: 1 }],
       type: 'Bundle',
     };
-    setOrders(prevOrders => [newOrder, ...prevOrders]);
+    
+    const ordersCollection = collection(firestore, 'users', user.uid, 'orders');
+    addDocumentNonBlocking(ordersCollection, newOrder);
+
 
     addTransaction({
       type: 'Data Bundle Purchase',
@@ -271,24 +209,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const updateOrderStatus = (orderId: string, status: Order['status']) => {
-    setOrders(prevOrders => 
-        prevOrders.map(o => o.order === orderId ? {...o, status} : o)
-    );
-  };
-  
-  const deleteOrder = (orderId: string) => {
-    setOrders(prevOrders => prevOrders.filter(o => o.order !== orderId));
-  };
-
-  const getOrdersForCurrentUser = () => {
-    return orders.filter(o => o.email === MOCK_USER_ID);
-  };
-
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, orders, updateOrderStatus, deleteOrder, getOrdersForCurrentUser, transactions, addTransaction, deleteTransaction, purchaseDataBundle, coupons, addCoupon, deleteCoupon, dataBundles, addBundle, updateBundle, deleteBundle, customers, deleteCustomer }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, purchaseDataBundle }}>
       {children}
     </CartContext.Provider>
   );

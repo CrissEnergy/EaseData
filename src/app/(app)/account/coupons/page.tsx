@@ -4,11 +4,15 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Gift, Copy } from "lucide-react";
 import { BackButton } from '@/components/back-button';
-import { useCart } from "@/context/cart-context";
 import { useToast } from "@/hooks/use-toast";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import type { Coupon } from "@/lib/types";
 
 export default function CouponsPage() {
-  const { coupons } = useCart();
+  const firestore = useFirestore();
+  const couponsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'coupons') : null, [firestore]);
+  const { data: coupons, isLoading } = useCollection<Coupon>(couponsCollection);
   const { toast } = useToast();
 
   const handleCopyCode = (code: string) => {
@@ -29,7 +33,9 @@ export default function CouponsPage() {
         </p>
       </div>
 
-      {coupons.length > 0 ? (
+      {isLoading ? (
+          <p>Loading coupons...</p>
+      ) : coupons && coupons.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-10 duration-500">
             {coupons.map((coupon, i) => (
                 <Card key={coupon.id} className="glass-card" style={{ animationDelay: `${i * 100}ms`}}>

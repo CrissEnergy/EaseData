@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -16,6 +17,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useCart } from '@/context/cart-context';
+import { useAuth, useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 const navLinks = [
   { href: '/products', label: 'Products' },
@@ -25,7 +29,17 @@ const navLinks = [
 export function Header() {
   const pathname = usePathname();
   const { cartCount, walletBalance } = useCart();
-  const isLoggedIn = true; // Mock data
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const { toast } = useToast();
+
+  const handleLogout = () => {
+    signOut(auth).then(() => {
+        toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
+    }).catch((error) => {
+        toast({ variant: 'destructive', title: 'Logout Failed', description: error.message });
+    });
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -48,7 +62,7 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
-           {isLoggedIn && (
+           {user && (
               <Link href="/account/wallet" className="hidden sm:flex items-center gap-2 glass-card px-3 py-1.5 text-sm font-semibold text-primary hover:bg-muted/50 transition-colors">
                 <Wallet className="h-5 w-5" />
                 <span>GH₵{walletBalance.toFixed(2)}</span>
@@ -66,7 +80,9 @@ export function Header() {
             </Link>
           </Button>
 
-          {isLoggedIn ? (
+          {isUserLoading ? (
+              <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
+          ) : user ? (
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -81,7 +97,7 @@ export function Header() {
                 <DropdownMenuItem asChild><Link href="/account/wallet">Wallet</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/account/orders">Orders</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Log out</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
