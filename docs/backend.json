@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -399,7 +400,7 @@
         }
       },
       {
-        "path": "/users/{userId}/wallet",
+        "path": "/users/{userId}/wallet/{walletId}",
         "definition": {
           "entityName": "Wallet",
           "schema": {
@@ -410,6 +411,10 @@
             {
               "name": "userId",
               "description": "The unique identifier of the user."
+            },
+            {
+              "name": "walletId",
+              "description": "The unique identifier of the wallet, typically the same as the userId."
             }
           ]
         }
@@ -554,3 +559,5 @@
     "reasoning": "The Firestore data structure is designed to support EaseData's e-commerce platform, focusing on security, scalability, and maintainability. It adheres to the principles of Authorization Independence, Structural Segregation, and standardized Access Modeling.  \n\n**Authorization Independence:**  Authorization independence is achieved primarily through path-based ownership for user-specific data and membership maps for collaborative or shared resources. User-specific data (UserProfile, Wallet, ShoppingCart, Orders, Transactions) are stored under the `/users/{userId}` path, where security rules can easily verify `request.auth.uid == userId`. This eliminates the need for `get()` calls to parent documents for authorization.\n\n**Structural Segregation:** Collections are segregated based on their security needs. User-owned data resides in `/users/{userId}/...`, while global data (Categories, Products, MobileBundles, Coupons) reside in root-level collections.  This segregation simplifies security rules by ensuring that all documents within a collection share the same access requirements.\n\n**Access Modeling:**  Path-based ownership is the primary access model for private user data.  The `/users/{userId}` path structure inherently grants ownership to the authenticated user with matching `uid`. This approach is secure, efficient, and simplifies rule creation.  Global data like Categories, Products, MobileBundles, and Coupons will need more nuanced rules, potentially based on admin roles. This can be accomplished by checking for the existence of a document `/roles_admin/{uid}` for elevated privileges.\n\n**QAPs (Rules Are Not Filters):** The data structure facilitates secure `list` operations by avoiding complex filtering logic within security rules. The segregation of user-specific data into subcollections under `/users/{userId}` ensures that listing operations are scoped to the authenticated user's data. Global collections like `/products` and `/categories` are designed to support safe listing operations, potentially with pagination and limitations on the data returned. If filtering of products needs to be done, this should be done with query constraints not in the security rules.\n\nFor instance, consider the `orders` subcollection: `/users/{userId}/orders/{orderId}`. The rule `allow read, write: if request.auth.uid == userId` allows the listing and CRUD operations of the orders only for a logged-in user matching the userId. The authorization rules can be written such that they only check simple equality checks. Similarly, the structure supports creating a highly secure and scalable application with clear ownership, permissions and rules."
   }
 }
+
+    

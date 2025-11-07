@@ -38,7 +38,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   
   const walletDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid, 'wallet');
+    return doc(firestore, 'users', user.uid, 'wallet', user.uid);
   }, [firestore, user]);
 
   const { data: walletData, isLoading: isWalletLoading } = useDoc<Wallet>(walletDocRef);
@@ -75,7 +75,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           item.product.id === productForCart.id ? { ...item, quantity: newQuantity } : item
         );
       }
-      return [...prevItems, { product: productForCart, quantity }];
+      return [...prevItems, { product: productForCart as Product, quantity }];
     });
     toast({
       title: 'Item added to cart',
@@ -237,3 +237,5 @@ export function useCart() {
   }
   return context;
 }
+
+    

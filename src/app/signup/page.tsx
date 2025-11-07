@@ -23,6 +23,15 @@ export default function SignupPage() {
   const router = useRouter();
 
   const handleSignup = () => {
+    if (!firestore || !auth) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Firebase services are not available. Please try again later.",
+        });
+        return;
+    }
+
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         const user = userCredential.user;
@@ -38,7 +47,7 @@ export default function SignupPage() {
           }, { merge: true });
 
           // Create user wallet in Firestore
-          const walletRef = doc(firestore, 'users', user.uid, 'wallet');
+          const walletRef = doc(firestore, 'users', user.uid, 'wallet', user.uid);
           setDocumentNonBlocking(walletRef, {
             balance: 0,
             currency: 'GHS',
@@ -99,3 +108,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    
