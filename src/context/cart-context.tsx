@@ -53,23 +53,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('walletBalance', JSON.stringify(walletBalance)); }, [walletBalance]);
   
   const addToCart = (product: Product, quantity: number = 1) => {
+    // Create a version of the product without the reviews to save space in localStorage
+    const { reviews, ...productForCart } = product;
+
     setCartItems(prevItems => {
-      const existingItem = prevItems.find(item => item.product.id === product.id);
+      const existingItem = prevItems.find(item => item.product.id === productForCart.id);
       if (existingItem) {
         const newQuantity = existingItem.quantity + quantity;
-        if (newQuantity > product.inventory) {
+        if (newQuantity > productForCart.inventory) {
             toast({
                 variant: 'destructive',
                 title: 'Stock limit reached',
-                description: `You cannot add more than ${product.inventory} items of ${product.name}.`,
+                description: `You cannot add more than ${productForCart.inventory} items of ${productForCart.name}.`,
             });
             return prevItems;
         }
         return prevItems.map(item =>
-          item.product.id === product.id ? { ...item, quantity: newQuantity } : item
+          item.product.id === productForCart.id ? { ...item, quantity: newQuantity } : item
         );
       }
-      return [...prevItems, { product, quantity }];
+      return [...prevItems, { product: productForCart, quantity }];
     });
     toast({
       title: 'Item added to cart',
