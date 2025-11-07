@@ -3,7 +3,7 @@
  * @description This ruleset enforces a strict user-ownership model for private user data and allows public read access with admin-controlled writes for global data.
  * @dataStructure
  *   - `/userProfiles/{userProfileId}`: Stores user profile information.
- *   - `/users/{userId}/wallet`: Stores user wallet information.
+ *   - `/users/{userId}/wallet/{walletId}`: Stores user wallet information.
  *   - `/products/{productId}`: Stores product information.
  *   - `/categories/{categoryId}`: Stores product category information.
  *   - `/users/{userId}/shoppingCart`: Stores user shopping cart information.
@@ -42,12 +42,12 @@ service cloud.firestore {
 
     /**
      * @description Allows a user to manage their own wallet.
-     * @path /users/{userId}/wallet
+     * @path /users/{userId}/wallet/{walletId}
      * @allow (get, create, update, delete) User with matching ID can manage their wallet.
      * @deny (get, create, update, delete) User attempts to access another user's wallet.
      * @principle Restricts access to a user's own wallet data.
      */
-    match /users/{userId}/wallet {
+    match /users/{userId}/wallet/{walletId} {
       allow get: if isSignedIn() && isOwner(userId);
       allow list: if isSignedIn() && isOwner(userId);
       allow create: if isSignedIn() && isOwner(userId);
