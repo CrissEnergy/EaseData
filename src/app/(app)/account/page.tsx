@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -10,27 +9,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DollarSign, Gift, Edit, ChevronRight } from "lucide-react";
 import { useCart } from '@/context/cart-context';
+import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import type { Coupon } from '@/lib/types';
+import { collection } from 'firebase/firestore';
 
 export default function AccountPage() {
-  const { walletBalance, coupons } = useCart();
-  
-  const user = {
-    name: "Akwasi Owusu",
-    email: "akwasi.owusu@example.com",
-    initials: "AO",
-    avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-  };
+  const { walletBalance } = useCart();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
+  const couponsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'coupons') : null, [firestore]);
+  const { data: coupons, isLoading } = useCollection<Coupon>(couponsCollection);
+  
   return (
     <div className="container mx-auto max-w-5xl py-12 px-4">
       <div className="flex items-center gap-6 mb-12 animate-in fade-in slide-in-from-top-10 duration-500">
         <Avatar className="h-24 w-24">
-          <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="user avatar" />
-          <AvatarFallback className="text-3xl">{user.initials}</AvatarFallback>
+          <AvatarImage src={user?.photoURL || `https://i.pravatar.cc/150?u=${user?.uid}`} alt={user?.displayName || 'User'} data-ai-hint="user avatar" />
+          <AvatarFallback className="text-3xl">{user?.displayName?.charAt(0)}</AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
-          <p className="text-muted-foreground">{user.email}</p>
+          <h1 className="text-3xl font-bold tracking-tight">{user?.displayName}</h1>
+          <p className="text-muted-foreground">{user?.email}</p>
         </div>
       </div>
 
@@ -62,7 +62,7 @@ export default function AccountPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-               <p className="text-muted-foreground text-sm">You have {coupons.length} active coupons.</p>
+               <p className="text-muted-foreground text-sm">You have {isLoading ? '...' : (coupons?.length || 0)} active coupons.</p>
                <Button asChild variant="outline" className="w-full mt-3">
                 <Link href="/account/coupons">
                   View Coupons
@@ -86,16 +86,16 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" defaultValue={user.name} />
+                  <Input id="name" defaultValue={user?.displayName || ''} />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" defaultValue={user.email} disabled />
+                  <Input id="email" type="email" defaultValue={user?.email || ''} disabled />
                 </div>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="phone">Phone Number</Label>
-                <Input id="phone" type="tel" placeholder="+233 12 345 6789" />
+                <Input id="phone" type="tel" placeholder="+233 12 345 6789" defaultValue={user?.phoneNumber || ''} />
               </div>
               <Button>Save Changes</Button>
             </CardContent>
