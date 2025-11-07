@@ -27,8 +27,8 @@ export type DataBundle = {
   provider: 'MTN' | 'Telecel' | 'AirtelTigo';
   packageName: string;
   price: number;
-  data: string;
-  validity: string;
+  dataAmount: string;
+  validityPeriod: string;
 };
 
 export type CartItem = {
@@ -63,8 +63,8 @@ export type Transaction = {
 export type Coupon = {
   id: string;
   code: string;
-  type: 'fixed' | 'percentage';
-  value: number;
+  discountType: 'fixed' | 'percentage';
+  discountAmount: number;
   description: string;
 };
 
@@ -83,3 +83,9 @@ export type UserProfile = {
     phone?: string;
     avatarUrl?: string;
 }
+
+export type Wallet = {
+    balance: number;
+    currency: string;
+    userId: string;
+};

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -12,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
-  const { cartItems, updateQuantity, removeFromCart, walletBalance, payWithWallet, clearCart } = useCart();
+  const { cartItems, updateQuantity, removeFromCart, walletBalance, isWalletLoading, payWithWallet, clearCart } = useCart();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -112,11 +113,15 @@ export default function CartPage() {
                 <Separator />
                  <div className="flex justify-between text-lg font-semibold text-primary">
                   <span>Wallet Balance</span>
-                  <span>GH₵{walletBalance.toFixed(2)}</span>
+                   {isWalletLoading ? (
+                    <span>Loading...</span>
+                   ) : (
+                    <span>GH₵{walletBalance.toFixed(2)}</span>
+                   )}
                 </div>
               </CardContent>
               <CardFooter>
-                <Button className="w-full" size="lg" onClick={handlePayment} disabled={total === 0}>
+                <Button className="w-full" size="lg" onClick={handlePayment} disabled={total === 0 || isWalletLoading}>
                   <Wallet className="mr-2 h-5 w-5" />
                   Pay with Wallet
                 </Button>

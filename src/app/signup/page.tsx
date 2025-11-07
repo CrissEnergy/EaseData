@@ -37,6 +37,15 @@ export default function SignupPage() {
             email: user.email,
           }, { merge: true });
 
+          // Create user wallet in Firestore
+          const walletRef = doc(firestore, 'users', user.uid, 'wallet');
+          setDocumentNonBlocking(walletRef, {
+            balance: 0,
+            currency: 'GHS',
+            userId: user.uid,
+          }, { merge: true });
+
+
           toast({
             title: "Account Created",
             description: "You have been successfully signed up!",

@@ -28,7 +28,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { cartCount, walletBalance } = useCart();
+  const { cartCount, walletBalance, isWalletLoading } = useCart();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const { toast } = useToast();
@@ -65,7 +65,11 @@ export function Header() {
            {user && (
               <Link href="/account/wallet" className="hidden sm:flex items-center gap-2 glass-card px-3 py-1.5 text-sm font-semibold text-primary hover:bg-muted/50 transition-colors">
                 <Wallet className="h-5 w-5" />
-                <span>GH₵{walletBalance.toFixed(2)}</span>
+                {isWalletLoading ? (
+                  <span>Loading...</span>
+                ) : (
+                  <span>GH₵{walletBalance.toFixed(2)}</span>
+                )}
               </Link>
             )}
            <Button variant="ghost" size="icon" asChild>

@@ -31,7 +31,7 @@ import type { Transaction } from '@/lib/types';
 import { format } from 'date-fns';
 
 export default function WalletPage() {
-  const { walletBalance, depositFunds } = useCart();
+  const { walletBalance, isWalletLoading, depositFunds } = useCart();
   const { toast } = useToast();
   const [depositAmount, setDepositAmount] = useState(50);
   const { user } = useUser();
@@ -101,7 +101,11 @@ export default function WalletPage() {
               <CardDescription>Your available balance</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-4xl font-bold tracking-tighter">GH₵{walletBalance.toFixed(2)}</p>
+              {isWalletLoading ? (
+                 <p className="text-4xl font-bold tracking-tighter">Loading...</p>
+              ): (
+                <p className="text-4xl font-bold tracking-tighter">GH₵{walletBalance.toFixed(2)}</p>
+              )}
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button className="w-full mt-4">Deposit Funds</Button>

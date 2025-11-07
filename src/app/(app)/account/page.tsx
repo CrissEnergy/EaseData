@@ -14,7 +14,7 @@ import type { Coupon } from '@/lib/types';
 import { collection } from 'firebase/firestore';
 
 export default function AccountPage() {
-  const { walletBalance } = useCart();
+  const { walletBalance, isWalletLoading } = useCart();
   const { user } = useUser();
   const firestore = useFirestore();
 
@@ -46,7 +46,11 @@ export default function AccountPage() {
               <CardDescription>Your available balance</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-4xl font-bold tracking-tighter">GH₵{walletBalance.toFixed(2)}</p>
+              {isWalletLoading ? (
+                 <p className="text-4xl font-bold tracking-tighter">Loading...</p>
+              ) : (
+                <p className="text-4xl font-bold tracking-tighter">GH₵{walletBalance.toFixed(2)}</p>
+              )}
                 <Button asChild className="w-full mt-4">
                   <Link href="/account/wallet">
                     Manage Wallet <ChevronRight className="ml-2 h-4 w-4" />

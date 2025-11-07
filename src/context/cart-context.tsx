@@ -2,11 +2,11 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Order, Transaction, DataBundle, Coupon, Customer } from '@/lib/types';
+import type { Product, Order, Transaction, DataBundle, Coupon, Customer, Wallet } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection, serverTimestamp, doc, DocumentReference } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 
 export type CartItem = {
@@ -22,6 +22,7 @@ interface CartContextType {
   clearCart: () => void;
   cartCount: number;
   walletBalance: number;
+  isWalletLoading: boolean;
   depositFunds: (amount: number) => void;
   payWithWallet: (amount: number, cartItems: CartItem[]) => void;
   purchaseDataBundle: (bundle: DataBundle) => void;
@@ -31,26 +32,28 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [walletBalance, setWalletBalance] = useState<number>(250.75);
   const { toast } = useToast();
   const firestore = useFirestore();
-  const auth = useAuth();
   const { user } = useUser();
+  
+  const walletDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid, 'wallet');
+  }, [firestore, user]);
+
+  const { data: walletData, isLoading: isWalletLoading } = useDoc<Wallet>(walletDocRef);
+  const walletBalance = walletData?.balance ?? 0;
 
   useEffect(() => {
     try {
       const storedCart = localStorage.getItem('cart');
       if (storedCart) setCartItems(JSON.parse(storedCart));
-
-      const storedWallet = localStorage.getItem('walletBalance');
-      if (storedWallet) setWalletBalance(JSON.parse(storedWallet));
     } catch (error) {
-      console.error("Failed to parse from localStorage", error);
+      console.error("Failed to parse cart from localStorage", error);
     }
   }, []);
 
   useEffect(() => { localStorage.setItem('cart', JSON.stringify(cartItems)); }, [cartItems]);
-  useEffect(() => { localStorage.setItem('walletBalance', JSON.stringify(walletBalance)); }, [walletBalance]);
   
   const addToCart = (product: Product, quantity: number = 1) => {
     // Create a version of the product without the reviews to save space in localStorage
@@ -127,7 +130,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const depositFunds = (amount: number) => {
-    setWalletBalance(prevBalance => prevBalance + amount);
+    if (!walletDocRef || walletData === undefined) return;
+    const newBalance = (walletData?.balance || 0) + amount;
+    updateDocumentNonBlocking(walletDocRef, { balance: newBalance });
+    
     addTransaction({
       type: 'Deposit',
       description: 'Paystack Deposit',
@@ -136,11 +142,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const payWithWallet = (amount: number, cartItems: CartItem[]) => {
-    if (!user || !firestore) {
-        toast({ variant: 'destructive', title: 'Not logged in', description: 'You must be logged in to make a purchase.' });
+    if (!user || !firestore || !walletDocRef || walletData === undefined) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not process payment. Please try again.' });
         return;
     }
-    setWalletBalance(prevBalance => prevBalance - amount);
+    const newBalance = walletData.balance - amount;
+    updateDocumentNonBlocking(walletDocRef, { balance: newBalance });
     
     const newOrder = {
       order: `ORD-${Date.now().toString().slice(-6)}`,
@@ -167,7 +174,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const purchaseDataBundle = (bundle: DataBundle) => {
-    if (!user || !firestore) {
+    if (!user || !firestore || !walletDocRef || walletData === undefined) {
         toast({ variant: 'destructive', title: 'Not logged in', description: 'You must be logged in to purchase a bundle.' });
         return;
     }
@@ -180,7 +187,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     
-    setWalletBalance(prevBalance => prevBalance - bundle.price);
+    const newBalance = walletData.balance - bundle.price;
+    updateDocumentNonBlocking(walletDocRef, { balance: newBalance });
+
 
     const newOrder = {
       order: `ORD-BUNDLE-${Date.now().toString().slice(-6)}`,
@@ -215,7 +224,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, depositFunds, payWithWallet, purchaseDataBundle }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, walletBalance, isWalletLoading, depositFunds, payWithWallet, purchaseDataBundle }}>
       {children}
     </CartContext.Provider>
   );
