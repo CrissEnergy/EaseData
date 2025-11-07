@@ -114,12 +114,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const addTransaction = (transaction: Omit<Transaction, 'id' | 'date' | 'userId'>) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     const transactionsCollection = collection(firestore, 'users', user.uid, 'transactions');
     addDocumentNonBlocking(transactionsCollection, {
         ...transaction,
         userId: user.uid,
-        date: serverTimestamp()
+        date: new Date().toISOString()
     });
   };
 
@@ -133,7 +133,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const payWithWallet = (amount: number, cartItems: CartItem[]) => {
-    if (!user) {
+    if (!user || !firestore) {
         toast({ variant: 'destructive', title: 'Not logged in', description: 'You must be logged in to make a purchase.' });
         return;
     }
@@ -145,7 +145,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       userId: user.uid,
       email: user.email,
       phone: user.phoneNumber || '',
-      date: serverTimestamp(),
+      date: new Date().toISOString(),
       status: "Pending",
       total: amount,
       items: cartItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -164,7 +164,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const purchaseDataBundle = (bundle: DataBundle) => {
-    if (!user) {
+    if (!user || !firestore) {
         toast({ variant: 'destructive', title: 'Not logged in', description: 'You must be logged in to purchase a bundle.' });
         return;
     }
@@ -185,7 +185,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       userId: user.uid,
       email: user.email,
       phone: user.phoneNumber || '',
-      date: serverTimestamp(),
+      date: new Date().toISOString(),
       status: "Delivered", // Instant delivery for bundles
       total: bundle.price,
       items: 1,

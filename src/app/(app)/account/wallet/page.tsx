@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -24,15 +25,31 @@ import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
 import { usePaystackPayment } from 'react-paystack';
 import type { PaystackProps } from 'react-paystack/dist/types';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { Transaction } from '@/lib/types';
+import { format } from 'date-fns';
 
 export default function WalletPage() {
-  const { walletBalance, depositFunds, transactions, deleteTransaction } = useCart();
+  const { walletBalance, depositFunds } = useCart();
   const { toast } = useToast();
   const [depositAmount, setDepositAmount] = useState(50);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+      collection(firestore, 'users', user.uid, 'transactions'),
+      orderBy('date', 'desc')
+    );
+  }, [firestore, user]);
+  
+  const { data: transactions, isLoading } = useCollection<Transaction>(transactionsQuery);
 
   const paystackConfig: PaystackProps = {
       reference: (new Date()).getTime().toString(),
-      email: "user@example.com", // In a real app, use the logged-in user's email
+      email: user?.email || "user@example.com",
       amount: depositAmount * 100, // Amount in kobo
       publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
@@ -55,14 +72,6 @@ export default function WalletPage() {
 
   const initializePayment = usePaystackPayment(paystackConfig);
   
-
-  const handleDeleteTransaction = (id: string) => {
-    deleteTransaction(id);
-    toast({
-        title: 'Transaction Removed',
-        description: 'The transaction has been removed from your history.',
-    });
-  }
 
   const getIconForType = (type: 'Purchase' | 'Deposit' | 'Data Bundle Purchase') => {
     switch (type) {
@@ -140,13 +149,13 @@ export default function WalletPage() {
                     <TableHead>Date</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {transactions.map((tx) => (
+                  {isLoading && <TableRow><TableCell colSpan={3}>Loading transactions...</TableCell></TableRow>}
+                  {transactions && transactions.map((tx) => (
                     <TableRow key={tx.id}>
-                      <TableCell className="text-muted-foreground">{new Date(tx.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric'})}</TableCell>
+                      <TableCell className="text-muted-foreground">{tx.date ? format(new Date(tx.date), "MMM d, yyyy") : 'Pending'}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Badge variant={tx.type === 'Deposit' ? 'secondary' : 'outline'} className="py-1">
@@ -159,14 +168,11 @@ export default function WalletPage() {
                       <TableCell className={`text-right font-medium ${tx.amount > 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {tx.amount > 0 ? '+' : ''}GH₵{tx.amount.toFixed(2)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => handleDeleteTransaction(tx.id)}>
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Delete transaction</span>
-                        </Button>
-                      </TableCell>
                     </TableRow>
                   ))}
+                   {!isLoading && transactions && transactions.length === 0 && (
+                        <TableRow><TableCell colSpan={3} className="text-center">No transactions yet.</TableCell></TableRow>
+                    )}
                 </TableBody>
               </Table>
             </CardContent>
